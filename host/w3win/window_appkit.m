@@ -312,11 +312,7 @@ static int input(NSEvent *ev) {
     NSEventType t = ev.type;
     switch (t) {
     case NSEventTypeKeyDown:
-        if (ev.modifierFlags & NSEventModifierFlagCommand) {  // shortcuts of macOS; there is no menu to take Cmd-Q
-            if (ev.keyCode != 12) return 0;
-            if (!ev.ARepeat) w3_window_close_requested(d.hwnd);
-            return 1;
-        }
+        // Command is a key of the game (input.c), so Cmd-Q is a dodge and a sign, not the end; Cmd-F4 is, as Alt-F4
         w3_input_key(d.hwnd, code_of(ev), ev.ARepeat ? 2 : 1);
         return 1;
     case NSEventTypeKeyUp: w3_input_key(d.hwnd, code_of(ev), 0); return 1;

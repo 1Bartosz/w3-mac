@@ -13,7 +13,7 @@ W3_CFLAGS = [MACOS, "-O2", "-mcpu=apple-m4", "-ffp-contract=off", "-fno-math-err
              "-flax-vector-conversions=all", "-w"]
 # The code we write by hand (runtime/, host/), with warnings; -w is for what is generated. tests/test_warnings.py lets none through.
 OWN_CFLAGS = [*(f for f in W3_CFLAGS if f != "-w"), "-Wall", "-Wextra", "-Wshadow", "-Wno-unused-parameter"]
-FRAMEWORKS = ("AppKit", "AudioToolbox", "Carbon", "GameController", "CoreHaptics", "QuartzCore")  # what host/w3win takes from macOS
+FRAMEWORKS = ("AppKit", "AudioToolbox", "Carbon", "GameController", "CoreHaptics", "IOKit", "QuartzCore")  # what host/w3win takes from macOS
 
 
 def frameworks(*more: str) -> list[str]:

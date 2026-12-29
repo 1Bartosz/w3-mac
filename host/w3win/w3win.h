@@ -58,6 +58,7 @@ s32 w3_ReleaseSemaphore(HANDLE, s32 n, s32 *previous);
 u32 w3_WaitForSingleObject(HANDLE, u32 ms);
 void *w3win_view(void *hwnd);  // window.c: the NSView of a window, for the graphics library
 void w3win_screen(double *shortest, double *step);  // window_appkit.m: for how long the screen can show a picture
+void w3win_hud(int on, double now, int w, int h, int generation);  // hud.m: the numbers over the picture
 long w3win_pictures(void);  // window_appkit.m: how many pictures have come on the screen, or were dropped on the way
 void w3win_picture(void *hwnd, int w, int h);  // the size of the picture in it, which keeps its shape there; 0: it fills the window
 void w3win_pointer_to_game(int *x, int *y);    // a place on the screen: to what the game takes it for, and back

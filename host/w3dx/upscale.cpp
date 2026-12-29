@@ -16,6 +16,7 @@ extern "C" {
 #include <cstdio>
 
 extern "C" void *w3dx_native(Ctx *c, u64 p, const char *what);
+std::atomic<uint64_t> upscaled_from{0};  // the size that the last frame was drawn in, for the FPS HUD: width in the upper half
 
 namespace {
 enum : u32 { FFX_OK = 0, FFX_RUNTIME_ERROR = 3, FFX_PARAMETER = 6 };
@@ -90,6 +91,7 @@ extern "C" __attribute__((visibility("default"))) u32 w3dx_ffx_dispatch(void *co
     D3D12_RESOURCE_DESC color = m.Color->GetDesc();
     m.InputContentWidth = std::min<u64>(P32(d + RENDER_SIZE), color.Width);
     m.InputContentHeight = std::min(P32(d + RENDER_SIZE + 4), color.Height);
+    upscaled_from.store((uint64_t)m.InputContentWidth << 32 | m.InputContentHeight, std::memory_order_relaxed);
     m.AutoExposure = !!(u->flags & AUTO_EXPOSURE);
     m.InReset = !!P8(d + RESET);
     m.DepthReversed = !!(u->flags & DEPTH_INVERTED);

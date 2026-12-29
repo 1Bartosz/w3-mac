@@ -1,13 +1,13 @@
 // The game's graphics menu, made to say what works in the port: AMD's names stand for MetalFX, which is what runs
 // behind them here (host/w3dx/upscale.cpp, framegen.cpp), and what needs another maker's graphics card, or ray tracing,
 // is left out. HairWorks too: turned on, it hangs the port. One option and one preset are new, both "60 FPS"
-// (host/w3dx/sixty.hpp), and the display menu has the switch "HDR" (host/w3dx/hdr.hpp). "Full screen" is the game's
-// borderless window, one that fills the screen: in its own full screen it asks for a screen of its own, which macOS has
+// (host/w3dx/sixty.hpp), and the display menu has the switches "HDR" (host/w3dx/hdr.hpp) and "FPS HUD" (hud.m).
+// "Full screen" is the game's borderless window, one that fills the screen: in its own full screen it asks for a screen of its own, which macOS has
 // not, and goes back to a window with a title. The files on the disk stay as they are: the game, when it opens one of them to read, gets a
 // changed copy (file.c), a file without a name that is gone when it is closed.
 //
 //   bin/config/r4game/user_config_matrix/pc/graphics.xml   the options, their values and order
-//   bin/config/r4game/user_config_matrix/pc/display.xml    the switch
+//   bin/config/r4game/user_config_matrix/pc/display.xml    the switches
 //   Documents/The Witcher 3/dx12user.settings              a full screen chosen before
 //   content/content0/<language>.w3strings                  the texts: Polish and English
 //
@@ -56,6 +56,7 @@ static const struct change display[] = {
     {" id=\"2\" displayName=\"fullscreen\"", "</OptionsArray>", "", 1},
     {"displayName=\"borderless\"", 0, "displayName=\"fullscreen\"", 1},
     {"<Var overrideGroup=\"Viewport\" id=\"VSync\"", 0, "<Var overrideGroup=\"Rendering\" id=\"AllowReflex\" displayName=\"HDR\" displayType=\"TOGGLE\""
+        " tags=\"customNames;nonLocalizedName\"/>\n<Var overrideGroup=\"Rendering\" id=\"ShowStreamlineConsole\" displayName=\"FPS HUD\" displayType=\"TOGGLE\""
         " tags=\"customNames;nonLocalizedName\"/>\n<Var overrideGroup=\"Viewport\" id=\"VSync\"", 1},
 };
 

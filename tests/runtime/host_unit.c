@@ -493,6 +493,18 @@ static void input(void) {
     CHECK(next(h, raw, &m) == 0xFF && P16(r + 24) == 0x36 && P16(r + 30) == 0x10 && next(h, raw, &m) == 0x100);
     CHECK(w3_GetAsyncKeyState(0xA1) < 0 && w3_GetAsyncKeyState(0x10) < 0 && w3_GetAsyncKeyState(0xA0) == 0);
 
+    for (u32 code = 54; code <= 55; code++) {                           // Command, right and left: Alt
+        w3_input_key(h, code, 1);
+        CHECK(next(h, raw, &m) == 0xFF && P16(r + 24) == 0x38 && P16(r + 26) == (code == 54 ? 2 : 0) && P16(r + 30) == 0x12 && P32(r + 32) == 0x104);
+        CHECK(next(h, raw, &m) == 0x104 && m.wParam == 0x12 && w3_GetAsyncKeyState(code == 54 ? 0xA5 : 0xA4) < 0);
+        w3_input_key(h, 13, 1);                                         // W with it
+        CHECK(next(h, raw, &m) == 0xFF && P16(r + 30) == 'W' && next(h, raw, &m) == 0x104 && m.wParam == 'W');
+        w3_input_key(h, 13, 0);
+        CHECK(next(h, raw, &m) == 0xFF && next(h, raw, &m) == 0x105);
+        w3_input_key(h, code, 0);
+        CHECK(next(h, raw, &m) == 0xFF && P32(r + 32) == 0x105 && next(h, raw, &m) == 0x105 && w3_GetAsyncKeyState(0x12) >= 0);
+    }
+
     w3_input_button(h, 0, 1, o.x, o.y);
     CHECK(next(h, raw, &m) == 0xFF && P32(r) == 0 && P32(r + 4) == 48 && P32(r + 28) == 1);
     CHECK(next(h, raw, &m) == 0x201 && m.wParam == (4 | 1) && m.lParam == (20 << 16 | 10));

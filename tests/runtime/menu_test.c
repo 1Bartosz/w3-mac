@@ -96,6 +96,7 @@ int main(int argc, char **argv) {
     char *with = w3win_menu_display(shown, sizeof shown - 1, &size);
     EXPECT(with && size == strlen(with) && !strncmp(with, left, sizeof left - 1) && !strcmp(with + size - (sizeof VSYNC - 1), VSYNC));
     EXPECT(with && strstr(with, " id=\"AllowReflex\" displayName=\"HDR\"") == strstr(with, " id=\"AllowReflex\""));
+    EXPECT(with && strstr(with, " id=\"ShowStreamlineConsole\" displayName=\"FPS HUD\""));
     EXPECT(!w3win_menu_display(xml, sizeof xml - 1, &size));
 #define SETTINGS(mode) "[Viewport]\r\nVSync=false\r\nFullScreenMode=" mode "\r\nOther=2\r\n"
     char *one = w3win_menu_settings(SETTINGS("2"), sizeof SETTINGS("2") - 1, &size);

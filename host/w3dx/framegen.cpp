@@ -25,10 +25,12 @@ extern "C" {
 #include "w3rt.h"
 void w3win_screen(double *shortest, double *step);  // window_appkit.m
 long w3win_pictures(void);
+void w3win_hud(int on, double now, int w, int h, int generation);  // hud.m
 }
 #include "backlog.hpp"
 #include "pacer.hpp"
 #include "hdr.hpp"
+#include "hud.hpp"
 #include "sixty.hpp"
 #include <atomic>
 #include <cmath>
@@ -40,6 +42,7 @@ long w3win_pictures(void);
 #include <time.h>
 
 extern "C" void *w3dx_native(Ctx *c, u64 p, const char *what);
+extern std::atomic<uint64_t> upscaled_from;  // upscale.cpp
 u32 swapchain_for_ffx(u64 factory, u64 queue, u64 hwnd, u64 desc, u64 fullscreen, u64 out, IUnknown **made);  // com.cpp
 
 #define EXPORT extern "C" __attribute__((visibility("default")))
@@ -344,6 +347,14 @@ void hdr_choice() {
     static const bool found = find(hdr, "HDR");
     if (found && hdr.frame()) fprintf(stderr, "w3dx: HDR: changed in the menu\n");
 }
+// once a frame: "FPS HUD". added: with a picture between this one and the last
+void hud_choice(bool added) {
+    static Hud hud;
+    static const bool found = find(hud, "FPS HUD");
+    const uint64_t size = found ? upscaled_from.exchange(0, std::memory_order_relaxed) : 0;
+    const bool generation = mode() != Mode::off && [] { std::lock_guard hold(g.lock); return g.enabled; }();
+    w3win_hud(hud.on(), seconds(), (int)(size >> 32), (int)(uint32_t)size, added ? 2 : generation);
+}
 
 // the pictures on their way to the screen
 Backlog &backlog() {
@@ -361,7 +372,9 @@ void framegen_present(IDXGISwapChain *s, UINT flags) {
     const bool sixty = sixty_fps();
     hdr_choice();
     if (sixty) stay(s, Sixty::FRAME);
-    backlog().add(1 + between(s));  // a time of its own for the picture between goes before that one
+    const bool added = between(s);  // a time of its own for the picture between goes before that one
+    backlog().add(1 + added);
+    hud_choice(added);
 }
 
 // ---- for absent.c. `d` is the game's description
