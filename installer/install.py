@@ -147,8 +147,8 @@ def finish(lib: Path, game: Path, out: Path) -> None:
             if app.icon(game, new / "Contents/Resources"):
                 f = new / "Contents/Info.plist"
                 f.write_bytes(plistlib.dumps(plistlib.loads(f.read_bytes()) | {"CFBundleIconFile": "icon"}))
-        except subprocess.CalledProcessError as e:
-            print("no icon:", e)  # only a picture
+        except Exception as e:  # whatever is wrong with it, it is only a picture
+            print("no icon:", e)
         for x in (code, new):
             app.run("codesign", "--force", "--sign", "-", x)
         app.run("codesign", "--verify", "--deep", "--strict", new)

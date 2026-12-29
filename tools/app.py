@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pefile"]
+# ///
 """The port as a macOS application that depends on nothing in the folders it was built in.
 
 Usage: uv run tools/app.py <folder of recomp/generate.py, with w3run-proto> --mullion <the --mullion of generate.py>
@@ -17,6 +21,7 @@ import datetime
 import plistlib
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -68,11 +73,38 @@ def problems(binary: Path, inside: set[str], macos: str) -> list[str]:
     return out + [f"not for an M1: {x.strip()}" for x in foreign("".join(lines))[:5]]
 
 
+def exe_icon(exe: Path) -> bytes | None:
+    """The largest icon of a Windows program, as an .ico file of one picture."""
+    import pefile
+    with pefile.PE(exe, fast_load=True) as pe:
+        pe.parse_data_directories([pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_RESOURCE"]])
+        best = None
+        for kind in pe.DIRECTORY_ENTRY_RESOURCE.entries if hasattr(pe, "DIRECTORY_ENTRY_RESOURCE") else ():
+            for name in kind.directory.entries if kind.id == pefile.RESOURCE_TYPE["RT_ICON"] else ():
+                at = name.directory.entries[0].data.struct
+                if best is None or at.Size > best.Size:
+                    best = at
+        if best is None:
+            return None
+        picture = pe.get_data(best.OffsetToData, best.Size)
+    if picture.startswith(b"\x89PNG"):
+        width, height = struct.unpack_from(">II", picture, 16)
+    else:
+        width, height = struct.unpack_from("<II", picture, 4)
+        height //= 2  # the picture and its mask
+    return struct.pack("<HHHBBBBHHII", 0, 1, 1, width & 255, height & 255, 0, 0, 1, 32, len(picture), 22) + picture
+
+
 def icon(game: Path, resources: Path) -> bool:
+    """The game's own icon for the application: GOG's file, or the one in witcher3.exe. False: there is none."""
     found = sorted(game.glob("goggame-*.ico"), key=lambda p: p.stat().st_size)
-    if not found:
-        return False
-    with tempfile.TemporaryDirectory(suffix=".iconset") as d:
+    with tempfile.TemporaryDirectory(suffix=".iconset") as d, tempfile.TemporaryDirectory() as own:
+        if not found:
+            data = exe_icon(game / "bin/x64_dx12/witcher3.exe")
+            if not data:
+                return False
+            found = [Path(own) / "game.ico"]
+            found[0].write_bytes(data)
         for size in (16, 32, 128, 256):
             for scale in (1, 2):
                 run("sips", "-s", "format", "png", "-z", size * scale, size * scale, found[-1], "--out",

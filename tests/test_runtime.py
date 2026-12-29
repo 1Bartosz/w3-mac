@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["capstone>=5", "pefile"]
+# ///
 """The runtime (runtime/: threads, TEB, TLS and FLS, thunks, calls into the game, modules).
 
 Without game files: tests/runtime/unit.c, hand-written functions in place of lifted code, built with
@@ -26,6 +30,7 @@ import concurrent.futures
 import plistlib
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -193,6 +198,25 @@ def application(work: Path) -> bool:
     return ok
 
 
+def icon_exe(side: int) -> bytes:
+    """A Windows program that is nothing but two icons, of 16 and of <side> red points a side."""
+    def picture(n: int) -> bytes:
+        return struct.pack("<IIIHHIIIIII", 40, n, 2 * n, 1, 32, 0, 0, 0, 0, 0, 0) + b"\0\0\xff\xff" * (n * n) + bytes((n + 31) // 32 * 4 * n)
+    pictures = [picture(16), picture(side)]
+    rva, at = 0x1000, 0x90  # the resources: the folder of kinds, of icons, of languages of each, then what each is
+    r = struct.pack("<IIHHHHII", 0, 0, 0, 0, 0, 1, 3, 0x80000018) + struct.pack("<IIHHHHIIII", 0, 0, 0, 0, 0, 2, 1, 0x80000038, 2, 0x80000050)
+    r += b"".join(struct.pack("<IIHHHHII", 0, 0, 0, 0, 0, 1, 0, x) for x in (0x68, 0x78))
+    r += struct.pack("<IIII", rva + at, len(pictures[0]), 0, 0) + struct.pack("<IIII", rva + at + len(pictures[0]), len(pictures[1]), 0, 0)
+    r = r.ljust(at, b"\0") + b"".join(pictures)
+    size = (len(r) + 511) // 512 * 512
+    folders = bytes(16) + struct.pack("<II", rva, len(r)) + bytes(104)
+    head = b"MZ".ljust(60, b"\0") + struct.pack("<I", 64) + b"PE\0\0" + struct.pack("<HHIIIHH", 0x8664, 1, 0, 0, 0, 240, 0x22)
+    head += struct.pack("<HBBIIIIIQIIHHHHHHIIIIHHQQQQII", 0x20b, 14, 0, 0, size, 0, 0, 0, 0x140000000, 0x1000, 512, 6, 0, 0, 0, 6, 0, 0,
+                        rva + (size + 4095) // 4096 * 4096, 512, 0, 2, 0, 0x100000, 0x1000, 0x100000, 0x1000, 0, 16) + folders
+    head += struct.pack("<8sIIIIIIHHI", b".rsrc", len(r), rva, size, 512, 0, 0, 0, 0, 0x40000040)
+    return head.ljust(512, b"\0") + r.ljust(size, b"\0")
+
+
 def installer(work: Path) -> bool:
     """The installer (tools/installer.py): the checks of installer/install.py, our headers against the C of a small function, and
     a library linked with text stubs (tools/stubs.py) in place of the SDK."""
@@ -252,7 +276,17 @@ def installer(work: Path) -> bool:
     subprocess.run(["clang", "-x", "c", "-", "-o", str(inside / "MacOS/w3")], input="int main(void) { return 0; }", text=True, check=True)
     install.app.run = lambda *c: run(*c[:2], d / "settings.plist", *c[3:]) if c[0] == "defaults" else run(*c)
     try:
-        install.finish(first, odd, d / "done/Witcher 3.app")
+        # the icon comes from the exe; without one, or with an exe that cannot be read, the application is made all the same
+        for exe, there in ((None, False), (b"abc", False), (icon_exe(256), True)):
+            if exe:
+                (odd / "bin/x64_dx12").mkdir(parents=True, exist_ok=True)
+                (odd / "bin/x64_dx12/witcher3.exe").write_bytes(exe)
+            install.finish(first, odd, d / "done/Witcher 3.app")
+            made = d / "done/Witcher 3.app/Contents"
+            named = "CFBundleIconFile" in plistlib.loads((made / "Info.plist").read_bytes())
+            bad += [] if (named, (made / "Resources/icon.icns").exists()) == (there, there) else [f"the icon with {exe and exe[:3]}: {named}"]
+        width = run("sips", "-g", "pixelWidth", made / "Resources/icon.icns").split()[-1]
+        bad += [] if width == "512" else [f"the icon is {width} wide"]
         saved = plistlib.loads((d / "settings.plist").read_bytes())
         bad += [] if saved == {"game": str(odd)} else [f"the setting is {saved}"]
     except subprocess.CalledProcessError as e:
