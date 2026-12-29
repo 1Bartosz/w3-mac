@@ -1,0 +1,4 @@
+; Import library for win.exe: winmm.dll
+LIBRARY winmm.dll
+EXPORTS
+    timeGetTime

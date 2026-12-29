@@ -1,0 +1,15 @@
+# Imports of PhysX3Common_x64.dll (W3 PC 5.02; the same code as in 5.01) that witcher3.exe does not have; the rest is in
+# host/win32.sigs, whose header has the format. recomp/generate.py reads this file for --module. The ws2_32 functions are the
+# connection to NVIDIA's PhysX Visual Debugger; the host does not have them, so a call stops with [RED].
+
+[kernel32.dll]
+i32 IsThreadAFiber()  # hand: BOOL IsThreadAFiber(void)
+ptr InterlockedFlushSList(ptr)  # hand: PSLIST_ENTRY InterlockedFlushSList(PSLIST_HEADER ListHead)
+ptr InterlockedPopEntrySList(ptr)  # hand: PSLIST_ENTRY InterlockedPopEntrySList(PSLIST_HEADER ListHead)
+
+[ws2_32.dll]
+i32 WSASendDisconnect(i64, ptr)  # hand: int WSASendDisconnect(SOCKET s, LPWSABUF lpOutboundDisconnectData)
+ptr gethostbyaddr(ptr, i32, i32) @51  # hand: struct hostent *gethostbyaddr(const char *addr, int len, int type)
+ptr gethostbyname(ptr) @52  # hand: struct hostent *gethostbyname(const char *name)
+i32 getsockopt(i64, i32, i32, ptr, ptr) @7  # hand: int getsockopt(SOCKET s, int level, int optname, char *optval, int *optlen)
+u32 inet_addr(ptr) @11  # hand: unsigned long inet_addr(const char *cp)

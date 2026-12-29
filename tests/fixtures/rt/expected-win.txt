@@ -1,0 +1,143 @@
+win: start
+FileTimeToSystemTime 0: ok 1601-1-1 dow 1 0:0:0.0, back ok
+FileTimeToSystemTime 1: ok 2024-2-29 dow 4 0:0:0.0, back ok
+FileTimeToSystemTime 2: ok 2025-12-31 dow 3 23:59:59.999, back ok
+SystemTimeToFileTime 2023-02-29: 0 err 87
+system time: year ok ok, precise after plain ok, GetSystemTime same day ok, local time valid ok
+QueryPerformanceFrequency: 1 10000000
+Sleep(50): counter ok, timeGetTime ok, SleepEx(0) 0
+ids: process ok, thread ok, pseudo-handles 0xffffffffffffffff 0xfffffffffffffffe
+GetCommandLineW ends in --check: ok, GetCommandLineA same ok
+GetStartupInfoW: cb 104
+environment: before 0, set 1, after 1, removed 1, gone 1
+EncodePointer: round trip ok, hides null ok
+IsDebuggerPresent: 0, SSE2 1, __fastfail 1, SetErrorMode back 1
+MultiByteToWideChar: need 10, wrote 10, units 0x17c 0xd83d 0xde00
+WideCharToMultiByte: need 16, wrote 16, same ok
+short buffer: 0 err 122, invalid strict: 0 err 1113, invalid lax: 2 0xfffd
+lone surrogate: 5 0xef, strict 0 err 1113, with used 5 err 0
+GetCPInfo(65001): 1 max 4 default 0x3f, IsValidCodePage(65001) 1
+HeapAlloc: zero ok, aligned ok, HeapSize 13
+HeapReAlloc: kept ok, rest zero ok, HeapSize 100, in place smaller ok 40, HeapFree 1, HeapFree(NULL) 1
+HeapQueryInformation: 1 2 4
+LocalAlloc: zero ok, LocalFree 0x0, GlobalLock fixed ok, GlobalFree 0x0
+GetSystemInfo: arch 9, granularity 0x10000, page divides it ok, processors ok, native same ok
+VirtualAlloc reserve: aligned ok, state 0x2000 size 0x100000 type 0x20000 protect 0 allocation protect 1
+VirtualAlloc commit: at ok, query 48 base ok state 0x1000 size 0x8000 protect 4, zero ok, after it 0x2000 0xe8000
+VirtualProtect: 1 old 4 now 2, on reserved 0 err 487
+VirtualFree decommit: 1 state 0x2000, commit again zero ok, release with size 0 err 87, release 1 state 0x10000
+VirtualAlloc reserve+commit 100: ok, one page or more ok, release 1, commit outside ok err 487
+GlobalMemoryStatusEx: 1, sane ok, bad length 0 err 87, GlobalMemoryStatus length 56, installed ok
+critical section: try 1, again 1, recursion 3, owner ok, other thread try 0, after leave recursion 0 owner 0x0, other thread try now 1
+critical section, two threads: 200000, spin count was 2000, Ex 1
+SRW: shared twice, other try exclusive 0, released, own try 1, again 0, two threads 200000
+condition variable: taken 1000, waits ok, timeout 0 err 1460, still owner ok
+InitOnceExecuteOnce: 1 1, calls 1, context 0x50 0x50
+CreateEventW manual: ok err 0, wait 0x102, set 0x0 0x0, reset 0x102
+CreateEventA auto, signaled: 0x0 0x102
+named event: errors 0 183, other handle ok, same object 0x0, mutex of that name 0x0 err 6
+mutex owned: wait 0x0, release 1 1 0 err 288
+semaphore: release 1 prev 1, over max 0 err 298, waits 0x0 0x0 0x102, by name 183 0x0, bad max 0x0 err 87
+WaitForMultipleObjects: any 0x1, all 0x102, all set 0x0, any first 0x0
+wait for a thread: 0x0, it waited 0x0, exit 7, closed handle 0xffffffff err 6, close again 0 err 6
+SList: previous ok, depth 3, first ok, chain ok
+suspended thread: exit code 259, GetThreadId ok, priority 1 2, bad priority 0 err 87, resume 1 0, exit 9
+own thread: priority 0 -1, affinity ok ok, SetThreadDescription 0x10000000
+RegisterClassExW: ok
+CreateWindowExW: ok, lpCreateParams ok, x 10, cx 640, messages NC
+GetWindowRect: ok 10 20 650 500
+GetClientRect: ok 0 0 624 441
+AdjustWindowRect: overlapped -8 -31 648 488, popup 0 0 640 480, overlapped with menu -8 -51 648 488
+PeekMessage after CreateWindowExW: 0x31f
+PostMessage: ok
+PeekMessage posted: ok
+PostQuitMessage: range filter 0, window filter 1 0x407 1, again 1 0x12 3, unfiltered 0
+GetSystemMetrics screen: ok, buttons swapped 0, monitors ok
+GetDesktopWindow: ok
+DestroyWindow: ok, messages DX, then GetClientRect 0 err 1400
+WM_NCCREATE refused: CreateWindowExW ok, messages nx
+GetFullPathNameW c:\a\.\b\..\c -> 6 c:\a\c part c err 0
+GetFullPathNameW C:/a//b/ -> 7 C:\a\b\ part none err 0
+GetFullPathNameW c:\..\..\x -> 4 c:\x part x err 0
+GetFullPathNameW c:\a\x. .  -> 6 c:\a\x part x err 0
+GetFullPathNameW c:\a.\b -> 6 c:\a\b part b err 0
+GetFullPathNameW c:\a \b -> 7 c:\a \b part b err 0
+GetFullPathNameW c:\a\.. -> 3 c:\ part none err 0
+GetFullPathNameW c:\a\. -> 4 c:\a part a err 0
+GetFullPathNameW c:\ -> 3 c:\ part none err 0
+GetFullPathNameW \\?\C:\a\..\b -> 8 \\?\C:\b part b err 0
+GetFullPathNameW //?/C:/a/../b -> 8 \\?\C:\b part b err 0
+GetFullPathNameW \\.\C:\a/b -> 10 \\.\C:\a\b part b err 0
+GetFullPathNameW \\server\share\a\..\b -> 16 \\server\share\b part b err 0
+GetFullPathNameW nul -> 7 \\.\nul part none err 0
+GetFullPathNameW c:\a\...\b -> 10 c:\a\...\b part b err 0
+GetFullPathNameW c:\a\*. -> 6 c:\a\* part * err 0
+GetFullPathNameW C:\a\nul.txt -> 12 C:\a\nul.txt part nul.txt err 0
+relative: <T>\f <T>\g.txt <T>\sub\ <T> up up
+GetFullPathNameW sizes: small 7, exact 6, empty 0 err 123, A 8 c:\x\y.z y.z
+current folder: needs one more ok, is <T>, A same length ok, missing 0 err 2, under missing 0 err 3, a file 0 err 267, sub\ 1 <T>\sub, .. 1 <T>
+GetTempPathW: needs one more ok, ends in \ ok, A same length ok
+open A.TXT: yes err 0
+open .\sub/../a.txt: yes err 0
+open a.txt. : yes err 0
+open a.txt\: no err 267
+open sub\a.txt: no err 2
+open nodir\a.txt: no err 3
+open a.txt\x: no err 3
+open a?.txt: no err 123
+open a|b: no err 123
+open : no err 3
+open sub: no err 5
+open Q:\a.txt: no err 3
+open \\.\w3nodevice: no err 2
+open nul: yes err 0
+\\?\ as it is yes err 0, with / inside no err 123, with .. no err 123, //?/ yes err 0, //?/ with .. yes err 0
+disposition 0: missing no err 87, existing no err 87 'old'
+disposition 1: missing yes err 0, existing no err 80 'old'
+disposition 2: missing yes err 0, existing yes err 183 ''
+disposition 3: missing no err 2, existing yes err 0 'old'
+disposition 4: missing yes err 0, existing yes err 183 'old'
+disposition 5: missing no err 2, existing yes err 0 ''
+disposition 6: missing no err 87, existing no err 87 'old'
+truncate without write no err 87, create under missing no err 3 no err 3, create over a folder no err 5 no err 5, create x\ no err 267
+folder with backup semantics yes err 0, CreateFileA yes err 0, CreateFile2 yes err 0
+sharing: yes err 0 no err 32 no err 32 yes err 0 yes err 0 no err 32 yes err 0 yes err 0 yes err 0 no err 32 yes err 0
+open without delete sharing: delete 0 err 32, move 0 err 32, copy over 0 err 32, move over 0 err 5, copy from 1
+FileDispositionInfo 1, after close none err 2, without DELETE 0 err 5, FILE_FLAG_DELETE_ON_CLOSE none err 2
+write 1 10, seek 1 7, read 1 3, at the end 1 0, negative 0 err 131, bad origin 0 err 87, still at 10, past the end 1 read 1 0, size 10
+SetFilePointer 4, negative 0xffffffff err 131, 4 GB 5 1, SetEndOfFile 1 4 0, grown 8 zero ok, FileEndOfFileInfo 1 6
+read only: write 0 err 5, SetEndOfFile 0 err 5, flush 0 err 5, write only: read 0 err 5, append only 1 '0123456789A', closed handle 0 err 6
+OVERLAPPED on a plain handle: read 0x0 status 0x0 count 3 ok, across the end 0x0 status 0x0 count 2, at the end 0x0 status 0xc0000011 count 0, past it 0x0 status 0xc0000011 count 0
+  write 0x0 status 0x0 count 2, past the end 0x0 status 0x0 count 1, offset -1 0x0 status 0x0 count 1, size 14, offset 4 GB ok, position after a read 3, file 14 abXYefghij00Z!
+overlapped handle: read 0x0 status 0x0 count 3 ok, across the end 0x0 status 0x0 count 2, at the end 0x0 status 0xc0000011 count 0, past it 0x0 status 0xc0000011 count 0
+  write 0x0 status 0x0 count 2, past the end 0x0 status 0x0 count 1, offset -1 0x0 status 0x0 count 1, size 14, offset 4 GB ok, NULL 0 err 87, file 14 abXYefghij00Z!
+find f\*: ./ ../ A.TXT b.txt c.dat m.dir/ noext two.dots.txt Z1 za{0x17c}{0xf3}.txt _x err 18 1
+find f\*.*: ./ ../ A.TXT b.txt c.dat m.dir/ noext two.dots.txt Z1 za{0x17c}{0xf3}.txt _x err 18 1
+find f\*.txt: A.TXT b.txt two.dots.txt za{0x17c}{0xf3}.txt err 18 1
+find f\?.*: ./ ../ A.TXT b.txt c.dat m.dir/ err 18 1
+find f\*.: ./ ../ noext Z1 _x err 18 1
+find f\???????: ./ ../ noext Z1 _x err 18 1
+find f\a.txt: A.TXT err 18 1
+find F\*.DAT: c.dat err 18 1
+find f/b*: b.txt err 18 1
+find f\q*: err 2
+find f\: err 87
+find f: f/ err 18 1
+find nodir\*: err 3
+find nodir\f: err 3
+find f\q: err 2
+find f\c.dat\*: err 267
+find f\*t.*: A.TXT b.txt c.dat noext two.dots.txt za{0x17c}{0xf3}.txt err 18 1
+find f\a?.txt: A.TXT err 18 1
+A: c.dat, next 0 err 18, closed 0 err 6 0 err 6, Ex basic .ok
+attributes: file 0x20, folder 0x10 0x10, missing none err 2 none err 3 none err 267 none err 3 none err 123 none err 3
+read only: set 1 0x21, open to write no err 5, CREATE_ALWAYS no err 5, delete 0 err 5, copy over 0 err 5, move over 0 err 5, a copy keeps it 1 0x21, hidden 0x22, CREATE_ALWAYS no err 5, back 0x20
+GetFileAttributesExW 1 size 5, GetFileTime same ok, recent ok, by handle 1ok links 1, bad level 0 err 87, missing 0 err 3
+folders: make 1, again 0 err 183, over a file 0 err 183, under missing 0 err 3, Ex 1 0 err 2, remove full 0 err 145, missing 0 err 2, a file 0 err 267, DeleteFileW on it 0 err 5, remove 1 1
+copy: 1 'one', again 0 err 80 1 'two', same time ok, missing 0 err 2, to missing 0 err 3, to a folder 0 err 5, from one 0 err 5
+move: 0 err 183, replace 1 'one' none err 2, missing 0 err 2, to missing 0 err 3, over a folder 0 err 5, a folder 1 1 0x10
+ReplaceFileW: 1 'new' 'old' none err 2, missing new 0 err 2, missing old 0 err 2, no backup 1 'old'
+folder removed: 1
+GetFileType: stdout 1, stdin 2, GetConsoleMode(stdout) 0 err 6, WriteConsoleW 0 err 6
+ReadFile(stdin): 1 got 0, FlushFileBuffers 1, GetStdHandle(5) 0xffffffffffffffff err 6, SetStdHandle 1 ok
+win: end

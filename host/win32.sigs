@@ -1,0 +1,922 @@
+# Win64 signatures of the imports of witcher3.exe (W3 PC 4.04, SHA-256 609bca70...).
+# Windows and middleware API, no game data. recomp/thunks.py makes the thunks from this file.
+#
+# Source: the prototypes Ghidra gave the imports in a project of that exe, merged with the PE import table and checked by hand. "hand:" marks a line written
+# from the SDK header because Ghidra had no prototype; the rest carry Ghidra's C prototype.
+#
+#   ret Name(arg, ...) [@ordinal]  # C prototype
+#
+#   classes   i8 u8 i16 u16 i32 u32 i64 ptr f32 f64, ret also void. Integers narrower than 64 bits
+#             are cut to their width when read: Win64 leaves the upper bits of the register undefined.
+#   struct    by value: an integer of its size when it is 1, 2, 4 or 8 bytes (and, in C++, has no
+#             copy constructor of its own), else ptr (Win64 passes a pointer to a copy).
+#   sret      ret "sret": a struct returned through a hidden pointer; the argument "sret" marks
+#             where the pointer is passed (first, or after this for a C++ method). rax returns it.
+#   ...       variadic: the native function gets a pointer to the variadic arguments on the stack.
+#   Name      the name in the import table; C++ imports keep their decorated names.
+#   @ordinal  imported by ordinal: the import table holds only the number.
+#   -> name   after the prototype: the host function is w3_<name> instead of w3_<Name>.
+#
+# Another exe's imports that are not here, or that its own version of a DLL changes, go in
+# host/sigs/<SHA-256 of that exe>.sigs, read after this file (recomp/generate.py); its lines win.
+#
+# "dynamic:" marks the 17 functions the exe does not import but gets from GetProcAddress, written by
+# hand (the others there it imports as well, or they live in
+# DLLs the port leaves missing: PhysX GPU, CUDA, GRB, HLSL_CR2H, Wwise plugins, CreateInterface).
+#
+# PhysX class types by value had no layout in Ghidra; their sizes (PxVec3 12, PxQuat 16, PxMat33 36,
+# PxMat44 64, PxTransform 28, PxBounds3 24, PxProfileNames 16, CounterFrequencyToTensOfNanos 16;
+# PxFlags has a copy constructor) come from the PhysX 3.4 headers. A call of PxGeometryQuery::raycast
+# in the game passes its PxFlags as a pointer to a copy, as expected.
+
+[advapi32.dll]
+i32 CloseServiceHandle(ptr)  # dynamic: BOOL CloseServiceHandle(SC_HANDLE hSCObject)
+i32 GetUserNameA(ptr, ptr)  # BOOL GetUserNameA(LPSTR lpBuffer, LPDWORD pcbBuffer)
+i32 GetUserNameW(ptr, ptr)  # BOOL GetUserNameW(LPWSTR lpBuffer, LPDWORD pcbBuffer)
+ptr OpenSCManagerW(ptr, ptr, u32)  # dynamic: SC_HANDLE OpenSCManagerW(LPCWSTR lpMachineName, LPCWSTR lpDatabaseName, DWORD dwDesiredAccess)
+ptr OpenServiceW(ptr, ptr, u32)  # dynamic: SC_HANDLE OpenServiceW(SC_HANDLE hSCManager, LPCWSTR lpServiceName, DWORD dwDesiredAccess)
+i32 QueryServiceConfigW(ptr, ptr, u32, ptr)  # dynamic: BOOL QueryServiceConfigW(SC_HANDLE hService, LPQUERY_SERVICE_CONFIGW lpServiceConfig, DWORD cbBufSize, LPDWORD pcbBytesNeeded)
+i32 RegCloseKey(ptr)  # LSTATUS RegCloseKey(HKEY hKey)
+i32 RegEnumValueW(ptr, u32, ptr, ptr, ptr, ptr, ptr, ptr)  # dynamic: LSTATUS RegEnumValueW(HKEY hKey, DWORD dwIndex, LPWSTR lpValueName, LPDWORD lpcchValueName, LPDWORD lpReserved, LPDWORD lpType, LPBYTE lpData, LPDWORD lpcbData)
+i32 RegOpenKeyExW(ptr, ptr, u32, u32, ptr)  # LSTATUS RegOpenKeyExW(HKEY hKey, LPCWSTR lpSubKey, DWORD ulOptions, REGSAM samDesired, PHKEY phkResult)
+i32 RegQueryValueExW(ptr, ptr, ptr, ptr, ptr, ptr)  # LSTATUS RegQueryValueExW(HKEY hKey, LPCWSTR lpValueName, LPDWORD lpReserved, LPDWORD lpType, LPBYTE lpData, LPDWORD lpcbData)
+
+[dbghelp.dll]
+i32 MiniDumpWriteDump(ptr, u32, ptr, i32, ptr, ptr, ptr)  # hand: BOOL MiniDumpWriteDump(HANDLE hProcess, DWORD ProcessId, HANDLE hFile, MINIDUMP_TYPE DumpType, PMINIDUMP_EXCEPTION_INFORMATION, PMINIDUMP_USER_STREAM_INFORMATION, PMINIDUMP_CALLBACK_INFORMATION)
+i32 StackWalk64(u32, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # hand: BOOL StackWalk64(DWORD MachineType, HANDLE hProcess, HANDLE hThread, LPSTACKFRAME64 StackFrame, PVOID ContextRecord, PREAD_PROCESS_MEMORY_ROUTINE64, PFUNCTION_TABLE_ACCESS_ROUTINE64, PGET_MODULE_BASE_ROUTINE64, PTRANSLATE_ADDRESS_ROUTINE64)
+i32 SymCleanup(ptr)  # hand: BOOL SymCleanup(HANDLE hProcess)
+i32 SymFromAddr(ptr, i64, ptr, ptr)  # hand: BOOL SymFromAddr(HANDLE hProcess, DWORD64 Address, PDWORD64 Displacement, PSYMBOL_INFO Symbol)
+i32 SymFromAddrW(ptr, i64, ptr, ptr)  # hand: BOOL SymFromAddrW(HANDLE hProcess, DWORD64 Address, PDWORD64 Displacement, PSYMBOL_INFOW Symbol)
+ptr SymFunctionTableAccess64(ptr, i64)  # hand: PVOID SymFunctionTableAccess64(HANDLE hProcess, DWORD64 AddrBase)
+i32 SymGetLineFromAddr64(ptr, i64, ptr, ptr)  # hand: BOOL SymGetLineFromAddr64(HANDLE hProcess, DWORD64 qwAddr, PDWORD pdwDisplacement, PIMAGEHLP_LINE64 Line64)
+i32 SymGetLineFromAddrW64(ptr, i64, ptr, ptr)  # hand: BOOL SymGetLineFromAddrW64(HANDLE hProcess, DWORD64 dwAddr, PDWORD pdwDisplacement, PIMAGEHLP_LINEW64 Line)
+i64 SymGetModuleBase64(ptr, i64)  # hand: DWORD64 SymGetModuleBase64(HANDLE hProcess, DWORD64 qwAddr)
+i32 SymInitializeW(ptr, ptr, i32)  # hand: BOOL SymInitializeW(HANDLE hProcess, PCWSTR UserSearchPath, BOOL fInvadeProcess)
+i32 SymRefreshModuleList(ptr)  # hand: BOOL SymRefreshModuleList(HANDLE hProcess)
+u32 SymSetOptions(u32)  # hand: DWORD SymSetOptions(DWORD SymOptions)
+
+[dinput8.dll]
+i32 DirectInput8Create(ptr, u32, ptr, ptr, ptr)  # hand: HRESULT DirectInput8Create(HINSTANCE hinst, DWORD dwVersion, REFIID riidltf, LPVOID *ppvOut, LPUNKNOWN punkOuter)
+
+[dsound.dll]
+i32 DirectSoundCreate8(ptr, ptr, ptr) @11  # hand: HRESULT DirectSoundCreate8(LPCGUID pcGuidDevice, LPDIRECTSOUND8 *ppDS8, LPUNKNOWN pUnkOuter)
+
+[dxcompiler.dll]
+i32 DxcCreateInstance(ptr, ptr, ptr)  # hand: HRESULT DxcCreateInstance(REFCLSID rclsid, REFIID riid, LPVOID *ppv)
+
+[dxgi.dll]
+i32 CompatValue(ptr, ptr)  # dynamic: BOOL CompatValue(LPCSTR szName, UINT64 *pValue); undocumented, as D3D11On12 declares it
+
+[gdi32.dll]
+i32 D3DKMTEnumAdapters2(ptr)  # dynamic: NTSTATUS D3DKMTEnumAdapters2(D3DKMT_ENUMADAPTERS2 *)
+i32 D3DKMTQueryAdapterInfo(ptr)  # dynamic: NTSTATUS D3DKMTQueryAdapterInfo(const D3DKMT_QUERYADAPTERINFO *)
+ptr GetStockObject(i32)  # HGDIOBJ GetStockObject(int i)
+i32 SetBkMode(ptr, i32)  # int SetBkMode(HDC hdc, int mode)
+u32 SetTextColor(ptr, u32)  # COLORREF SetTextColor(HDC hdc, COLORREF color)
+
+[gfsdk_aftermath_lib.x64.dll]
+i32 GFSDK_Aftermath_GetCrashDumpStatus(ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_GetCrashDumpStatus(GFSDK_Aftermath_CrashDump_Status *pOutStatus)
+i32 GFSDK_Aftermath_GetShaderDebugInfoIdentifier(i32, ptr, u32, ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_GetShaderDebugInfoIdentifier(GFSDK_Aftermath_Version, const void *pShaderDebugInfo, uint32_t size, GFSDK_Aftermath_ShaderDebugInfoIdentifier *pIdentifier)
+i32 GFSDK_Aftermath_GpuCrashDump_CreateDecoder(i32, ptr, u32, ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_GpuCrashDump_CreateDecoder(GFSDK_Aftermath_Version, const void *pGpuCrashDump, uint32_t size, GFSDK_Aftermath_GpuCrashDump_Decoder *pDecoder)
+i32 GFSDK_Aftermath_GpuCrashDump_DestroyDecoder(ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_GpuCrashDump_DestroyDecoder(GFSDK_Aftermath_GpuCrashDump_Decoder decoder)
+i32 GFSDK_Aftermath_GpuCrashDump_GenerateJSON(ptr, u32, u32, ptr, ptr, ptr, ptr, ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_GpuCrashDump_GenerateJSON(decoder, uint32_t decoderFlags, uint32_t formatFlags, ShaderDebugInfoLookupCb, ShaderLookupCb, ShaderSourceDebugInfoLookupCb, void *pUserData, uint32_t *pJsonSize); SDK 2022+ (older SDKs have one more callback)
+i32 GFSDK_Aftermath_GpuCrashDump_GetJSON(ptr, u32, ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_GpuCrashDump_GetJSON(decoder, uint32_t jsonBufferSize, char *pJson)
+
+[gfsdk_ssao_d3d12.win64.dll]
+i32 GFSDK_SSAO_CreateContext_D3D12(ptr, u32, ptr, ptr, ptr, ptr)  # hand: GFSDK_SSAO_Status GFSDK_SSAO_CreateContext_D3D12(ID3D12Device *, GFSDK_SSAO_UINT NodeMask, const GFSDK_SSAO_DescriptorHeaps_D3D12 &, GFSDK_SSAO_Context_D3D12 **, const GFSDK_SSAO_CustomHeap *, GFSDK_SSAO_Version (16 B by value: pointer to a copy))
+
+[hid.dll]
+u8 HidD_FreePreparsedData(ptr)  # hand: BOOLEAN HidD_FreePreparsedData(PHIDP_PREPARSED_DATA PreparsedData)
+u8 HidD_GetAttributes(ptr, ptr)  # hand: BOOLEAN HidD_GetAttributes(HANDLE HidDeviceObject, PHIDD_ATTRIBUTES Attributes)
+u8 HidD_GetFeature(ptr, ptr, u32)  # hand: BOOLEAN HidD_GetFeature(HANDLE HidDeviceObject, PVOID ReportBuffer, ULONG ReportBufferLength)
+void HidD_GetHidGuid(ptr)  # hand: void HidD_GetHidGuid(LPGUID HidGuid)
+u8 HidD_GetManufacturerString(ptr, ptr, u32)  # hand: BOOLEAN HidD_GetManufacturerString(HANDLE HidDeviceObject, PVOID Buffer, ULONG BufferLength)
+u8 HidD_GetPreparsedData(ptr, ptr)  # hand: BOOLEAN HidD_GetPreparsedData(HANDLE HidDeviceObject, PHIDP_PREPARSED_DATA *PreparsedData)
+u8 HidD_GetProductString(ptr, ptr, u32)  # hand: BOOLEAN HidD_GetProductString(HANDLE HidDeviceObject, PVOID Buffer, ULONG BufferLength)
+u8 HidD_GetSerialNumberString(ptr, ptr, u32)  # hand: BOOLEAN HidD_GetSerialNumberString(HANDLE HidDeviceObject, PVOID Buffer, ULONG BufferLength)
+u8 HidD_SetFeature(ptr, ptr, u32)  # hand: BOOLEAN HidD_SetFeature(HANDLE HidDeviceObject, PVOID ReportBuffer, ULONG ReportBufferLength)
+i32 HidP_GetCaps(ptr, ptr)  # hand: NTSTATUS HidP_GetCaps(PHIDP_PREPARSED_DATA PreparsedData, PHIDP_CAPS Capabilities)
+i32 HidP_GetValueCaps(i32, ptr, ptr, ptr)  # hand: NTSTATUS HidP_GetValueCaps(HIDP_REPORT_TYPE ReportType, PHIDP_VALUE_CAPS ValueCaps, PUSHORT ValueCapsLength, PHIDP_PREPARSED_DATA PreparsedData)
+
+[kernel32.dll]
+void AcquireSRWLockExclusive(ptr)  # void AcquireSRWLockExclusive(PSRWLOCK SRWLock)
+void AcquireSRWLockShared(ptr)  # void AcquireSRWLockShared(PSRWLOCK SRWLock)
+ptr AddVectoredExceptionHandler(u32, ptr)  # PVOID AddVectoredExceptionHandler(ULONG First, PVECTORED_EXCEPTION_HANDLER Handler)
+i32 CloseHandle(ptr)  # BOOL CloseHandle(HANDLE hObject)
+void CloseThreadpool(ptr)  # void CloseThreadpool(PTP_POOL ptpp)
+void CloseThreadpoolCleanupGroup(ptr)  # void CloseThreadpoolCleanupGroup(PTP_CLEANUP_GROUP ptpcg)
+void CloseThreadpoolCleanupGroupMembers(ptr, i32, ptr)  # void CloseThreadpoolCleanupGroupMembers(PTP_CLEANUP_GROUP ptpcg, BOOL fCancelPendingCallbacks, PVOID pvCleanupContext)
+void CloseThreadpoolWork(ptr)  # void CloseThreadpoolWork(PTP_WORK pwk)
+i32 CompareStringEx(ptr, u32, ptr, i32, ptr, i32, ptr, ptr, i64)  # int CompareStringEx(LPCWSTR lpLocaleName, DWORD dwCmpFlags, LPCWSTR lpString1, int cchCount1, LPCWSTR lpString2, int cchCount2, LPNLSVERSIONINFO lpVersionInformation, LPVOID lpReserved, LPARAM lParam)
+i32 CompareStringW(u32, u32, ptr, i32, ptr, i32)  # int CompareStringW(LCID Locale, DWORD dwCmpFlags, PCNZWCH lpString1, int cchCount1, PCNZWCH lpString2, int cchCount2)
+i32 CopyFileW(ptr, ptr, i32)  # BOOL CopyFileW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, BOOL bFailIfExists)
+i32 CreateDirectoryW(ptr, ptr)  # BOOL CreateDirectoryW(LPCWSTR lpPathName, LPSECURITY_ATTRIBUTES lpSecurityAttributes)
+ptr CreateEventA(ptr, i32, i32, ptr)  # HANDLE CreateEventA(LPSECURITY_ATTRIBUTES lpEventAttributes, BOOL bManualReset, BOOL bInitialState, LPCSTR lpName)
+ptr CreateEventW(ptr, i32, i32, ptr)  # HANDLE CreateEventW(LPSECURITY_ATTRIBUTES lpEventAttributes, BOOL bManualReset, BOOL bInitialState, LPCWSTR lpName)
+ptr CreateFileMappingA(ptr, ptr, u32, u32, u32, ptr)  # HANDLE CreateFileMappingA(HANDLE hFile, LPSECURITY_ATTRIBUTES lpFileMappingAttributes, DWORD flProtect, DWORD dwMaximumSizeHigh, DWORD dwMaximumSizeLow, LPCSTR lpName)
+ptr CreateFileMappingW(ptr, ptr, u32, u32, u32, ptr)  # HANDLE CreateFileMappingW(HANDLE hFile, LPSECURITY_ATTRIBUTES lpFileMappingAttributes, DWORD flProtect, DWORD dwMaximumSizeHigh, DWORD dwMaximumSizeLow, LPCWSTR lpName)
+ptr CreateFileW(ptr, u32, u32, ptr, u32, u32, ptr)  # HANDLE CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode, LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile)
+ptr CreateMutexA(ptr, i32, ptr)  # HANDLE CreateMutexA(LPSECURITY_ATTRIBUTES lpMutexAttributes, BOOL bInitialOwner, LPCSTR lpName)
+i32 CreateProcessW(ptr, ptr, ptr, ptr, i32, u32, ptr, ptr, ptr, ptr)  # BOOL CreateProcessW(LPCWSTR lpApplicationName, LPWSTR lpCommandLine, LPSECURITY_ATTRIBUTES lpProcessAttributes, LPSECURITY_ATTRIBUTES lpThreadAttributes, BOOL bInheritHandles, DWORD dwCreationFlags, LPVOID lpEnvironment, LPCWSTR lpCurrentDirectory, LPSTARTUPINFOW lpStartupInfo, LPPROCESS_INFORMATION lpProcessInformation)
+ptr CreateSemaphoreA(ptr, i32, i32, ptr)  # HANDLE CreateSemaphoreA(LPSECURITY_ATTRIBUTES lpSemaphoreAttributes, LONG lInitialCount, LONG lMaximumCount, LPCSTR lpName)
+ptr CreateSemaphoreW(ptr, i32, i32, ptr)  # HANDLE CreateSemaphoreW(LPSECURITY_ATTRIBUTES lpSemaphoreAttributes, LONG lInitialCount, LONG lMaximumCount, LPCWSTR lpName)
+ptr CreateThread(ptr, i64, ptr, ptr, u32, ptr)  # HANDLE CreateThread(LPSECURITY_ATTRIBUTES lpThreadAttributes, SIZE_T dwStackSize, LPTHREAD_START_ROUTINE lpStartAddress, LPVOID lpParameter, DWORD dwCreationFlags, LPDWORD lpThreadId)
+ptr CreateThreadpool(ptr)  # PTP_POOL CreateThreadpool(PVOID reserved)
+ptr CreateThreadpoolCleanupGroup()  # PTP_CLEANUP_GROUP CreateThreadpoolCleanupGroup(void)
+ptr CreateThreadpoolWork(ptr, ptr, ptr)  # PTP_WORK CreateThreadpoolWork(PTP_WORK_CALLBACK pfnwk, PVOID pv, PTP_CALLBACK_ENVIRON pcbe)
+ptr CreateToolhelp32Snapshot(u32, u32)  # hand: HANDLE CreateToolhelp32Snapshot(DWORD dwFlags, DWORD th32ProcessID)
+void DebugBreak()  # void DebugBreak(void)
+ptr DecodePointer(ptr)  # PVOID DecodePointer(PVOID Ptr)
+void DeleteCriticalSection(ptr)  # void DeleteCriticalSection(LPCRITICAL_SECTION lpCriticalSection)
+i32 DeleteFileW(ptr)  # BOOL DeleteFileW(LPCWSTR lpFileName)
+i32 DeviceIoControl(ptr, u32, ptr, u32, ptr, u32, ptr, ptr)  # BOOL DeviceIoControl(HANDLE hDevice, DWORD dwIoControlCode, LPVOID lpInBuffer, DWORD nInBufferSize, LPVOID lpOutBuffer, DWORD nOutBufferSize, LPDWORD lpBytesReturned, LPOVERLAPPED lpOverlapped)
+void DisassociateCurrentThreadFromCallback(ptr)  # void DisassociateCurrentThreadFromCallback(PTP_CALLBACK_INSTANCE pci)
+ptr EncodePointer(ptr)  # PVOID EncodePointer(PVOID Ptr)
+void EnterCriticalSection(ptr)  # void EnterCriticalSection(LPCRITICAL_SECTION lpCriticalSection)
+i32 EnumSystemLocalesW(ptr, u32)  # BOOL EnumSystemLocalesW(LOCALE_ENUMPROCW lpLocaleEnumProc, DWORD dwFlags)
+void ExitProcess(u32)  # void ExitProcess(UINT uExitCode)
+void ExitThread(u32)  # void ExitThread(DWORD dwExitCode)
+i32 FileTimeToSystemTime(ptr, ptr)  # BOOL FileTimeToSystemTime(FILETIME * lpFileTime, LPSYSTEMTIME lpSystemTime)
+i32 FindClose(ptr)  # BOOL FindClose(HANDLE hFindFile)
+ptr FindFirstFileExW(ptr, i32, ptr, i32, ptr, u32)  # HANDLE FindFirstFileExW(LPCWSTR lpFileName, FINDEX_INFO_LEVELS fInfoLevelId, LPVOID lpFindFileData, FINDEX_SEARCH_OPS fSearchOp, LPVOID lpSearchFilter, DWORD dwAdditionalFlags)
+ptr FindFirstFileW(ptr, ptr)  # HANDLE FindFirstFileW(LPCWSTR lpFileName, LPWIN32_FIND_DATAW lpFindFileData)
+i32 FindNextFileW(ptr, ptr)  # BOOL FindNextFileW(HANDLE hFindFile, LPWIN32_FIND_DATAW lpFindFileData)
+u32 FlsAlloc(ptr)  # DWORD FlsAlloc(PFLS_CALLBACK_FUNCTION lpCallback)
+i32 FlsFree(u32)  # BOOL FlsFree(DWORD dwFlsIndex)
+ptr FlsGetValue(u32)  # PVOID FlsGetValue(DWORD dwFlsIndex)
+i32 FlsSetValue(u32, ptr)  # BOOL FlsSetValue(DWORD dwFlsIndex, PVOID lpFlsData)
+i32 FlushFileBuffers(ptr)  # BOOL FlushFileBuffers(HANDLE hFile)
+i32 FlushViewOfFile(ptr, i64)  # BOOL FlushViewOfFile(LPCVOID lpBaseAddress, SIZE_T dwNumberOfBytesToFlush)
+u32 FormatMessageW(u32, ptr, u32, u32, ptr, u32, ptr)  # DWORD FormatMessageW(DWORD dwFlags, LPCVOID lpSource, DWORD dwMessageId, DWORD dwLanguageId, LPWSTR lpBuffer, DWORD nSize, va_list * Arguments)
+i32 FreeEnvironmentStringsW(ptr)  # BOOL FreeEnvironmentStringsW(LPWCH param_1)
+i32 FreeLibrary(ptr)  # BOOL FreeLibrary(HMODULE hLibModule)
+void FreeLibraryAndExitThread(ptr, u32)  # void FreeLibraryAndExitThread(HMODULE hLibModule, DWORD dwExitCode)
+u32 GetACP()  # UINT GetACP(void)
+i32 GetCPInfo(u32, ptr)  # BOOL GetCPInfo(UINT CodePage, LPCPINFO lpCPInfo)
+ptr GetCommandLineA()  # LPSTR GetCommandLineA(void)
+ptr GetCommandLineW()  # LPWSTR GetCommandLineW(void)
+i32 GetComputerNameA(ptr, ptr)  # BOOL GetComputerNameA(LPSTR lpBuffer, LPDWORD nSize)
+i32 GetComputerNameW(ptr, ptr)  # BOOL GetComputerNameW(LPWSTR lpBuffer, LPDWORD nSize)
+i32 GetConsoleMode(ptr, ptr)  # BOOL GetConsoleMode(HANDLE hConsoleHandle, LPDWORD lpMode)
+u32 GetConsoleOutputCP()  # UINT GetConsoleOutputCP(void)
+u32 GetCurrentDirectoryW(u32, ptr)  # DWORD GetCurrentDirectoryW(DWORD nBufferLength, LPWSTR lpBuffer)
+i32 GetCurrentPackageId(ptr, ptr)  # dynamic: LONG GetCurrentPackageId(UINT32 *bufferLength, BYTE *buffer)
+ptr GetCurrentProcess()  # HANDLE GetCurrentProcess(void)
+u32 GetCurrentProcessId()  # DWORD GetCurrentProcessId(void)
+ptr GetCurrentThread()  # HANDLE GetCurrentThread(void)
+u32 GetCurrentThreadId()  # DWORD GetCurrentThreadId(void)
+i32 GetDateFormatEx(ptr, u32, ptr, ptr, ptr, i32, ptr)  # int GetDateFormatEx(LPCWSTR lpLocaleName, DWORD dwFlags, SYSTEMTIME * lpDate, LPCWSTR lpFormat, LPWSTR lpDateStr, int cchDate, LPCWSTR lpCalendar)
+i32 GetDateFormatW(u32, u32, ptr, ptr, ptr, i32)  # int GetDateFormatW(LCID Locale, DWORD dwFlags, SYSTEMTIME * lpDate, LPCWSTR lpFormat, LPWSTR lpDateStr, int cchDate)
+i32 GetDiskFreeSpaceExW(ptr, ptr, ptr, ptr)  # BOOL GetDiskFreeSpaceExW(LPCWSTR lpDirectoryName, PULARGE_INTEGER lpFreeBytesAvailableToCaller, PULARGE_INTEGER lpTotalNumberOfBytes, PULARGE_INTEGER lpTotalNumberOfFreeBytes)
+u32 GetDriveTypeW(ptr)  # UINT GetDriveTypeW(LPCWSTR lpRootPathName)
+ptr GetEnvironmentStringsW()  # LPWCH GetEnvironmentStringsW(void)
+i32 GetExitCodeThread(ptr, ptr)  # BOOL GetExitCodeThread(HANDLE hThread, LPDWORD lpExitCode)
+u32 GetFileAttributesW(ptr)  # DWORD GetFileAttributesW(LPCWSTR lpFileName)
+i32 GetFileInformationByHandle(ptr, ptr)  # BOOL GetFileInformationByHandle(HANDLE hFile, LPBY_HANDLE_FILE_INFORMATION lpFileInformation)
+u32 GetFileSize(ptr, ptr)  # DWORD GetFileSize(HANDLE hFile, LPDWORD lpFileSizeHigh)
+i32 GetFileSizeEx(ptr, ptr)  # BOOL GetFileSizeEx(HANDLE hFile, PLARGE_INTEGER lpFileSize)
+i32 GetFileTime(ptr, ptr, ptr, ptr)  # BOOL GetFileTime(HANDLE hFile, LPFILETIME lpCreationTime, LPFILETIME lpLastAccessTime, LPFILETIME lpLastWriteTime)
+u32 GetFileType(ptr)  # DWORD GetFileType(HANDLE hFile)
+u32 GetFullPathNameW(ptr, u32, ptr, ptr)  # DWORD GetFullPathNameW(LPCWSTR lpFileName, DWORD nBufferLength, LPWSTR lpBuffer, LPWSTR * lpFilePart)
+u32 GetLastError()  # DWORD GetLastError(void)
+void GetLocalTime(ptr)  # void GetLocalTime(LPSYSTEMTIME lpSystemTime)
+i32 GetLocaleInfoEx(ptr, u32, ptr, i32)  # int GetLocaleInfoEx(LPCWSTR lpLocaleName, LCTYPE LCType, LPWSTR lpLCData, int cchData)
+i32 GetLocaleInfoW(u32, u32, ptr, i32)  # int GetLocaleInfoW(LCID Locale, LCTYPE LCType, LPWSTR lpLCData, int cchData)
+i32 GetLogicalProcessorInformation(ptr, ptr)  # dynamic: BOOL GetLogicalProcessorInformation(PSYSTEM_LOGICAL_PROCESSOR_INFORMATION Buffer, PDWORD ReturnedLength)
+u32 GetModuleFileNameA(ptr, ptr, u32)  # DWORD GetModuleFileNameA(HMODULE hModule, LPSTR lpFilename, DWORD nSize)
+u32 GetModuleFileNameW(ptr, ptr, u32)  # DWORD GetModuleFileNameW(HMODULE hModule, LPWSTR lpFilename, DWORD nSize)
+ptr GetModuleHandleA(ptr)  # HMODULE GetModuleHandleA(LPCSTR lpModuleName)
+i32 GetModuleHandleExW(u32, ptr, ptr)  # BOOL GetModuleHandleExW(DWORD dwFlags, LPCWSTR lpModuleName, HMODULE * phModule)
+ptr GetModuleHandleW(ptr)  # HMODULE GetModuleHandleW(LPCWSTR lpModuleName)
+void GetNativeSystemInfo(ptr)  # void GetNativeSystemInfo(LPSYSTEM_INFO lpSystemInfo)
+u32 GetOEMCP()  # UINT GetOEMCP(void)
+i32 GetPhysicallyInstalledSystemMemory(ptr)  # BOOL GetPhysicallyInstalledSystemMemory(PULONGLONG TotalMemoryInKilobytes)
+ptr GetProcAddress(ptr, ptr)  # FARPROC GetProcAddress(HMODULE hModule, LPCSTR lpProcName)
+i32 GetProcessAffinityMask(ptr, ptr, ptr)  # BOOL GetProcessAffinityMask(HANDLE hProcess, PDWORD_PTR lpProcessAffinityMask, PDWORD_PTR lpSystemAffinityMask)
+ptr GetProcessHeap()  # HANDLE GetProcessHeap(void)
+u32 GetProcessId(ptr)  # DWORD GetProcessId(HANDLE Process)
+void GetStartupInfoW(ptr)  # void GetStartupInfoW(LPSTARTUPINFOW lpStartupInfo)
+ptr GetStdHandle(u32)  # HANDLE GetStdHandle(DWORD nStdHandle)
+i32 GetStringTypeW(u32, ptr, i32, ptr)  # BOOL GetStringTypeW(DWORD dwInfoType, LPCWSTR lpSrcStr, int cchSrc, LPWORD lpCharType)
+u32 GetSystemDirectoryW(ptr, u32)  # UINT GetSystemDirectoryW(LPWSTR lpBuffer, UINT uSize)
+void GetSystemInfo(ptr)  # void GetSystemInfo(LPSYSTEM_INFO lpSystemInfo)
+void GetSystemTime(ptr)  # void GetSystemTime(LPSYSTEMTIME lpSystemTime)
+void GetSystemTimeAsFileTime(ptr)  # void GetSystemTimeAsFileTime(LPFILETIME lpSystemTimeAsFileTime)
+void GetSystemTimePreciseAsFileTime(ptr)  # dynamic: void GetSystemTimePreciseAsFileTime(LPFILETIME lpSystemTimeAsFileTime)
+u32 GetTempPath2W(u32, ptr)  # dynamic: DWORD GetTempPath2W(DWORD BufferLength, LPWSTR Buffer)
+u32 GetTempPathW(u32, ptr)  # DWORD GetTempPathW(DWORD nBufferLength, LPWSTR lpBuffer)
+i32 GetThreadContext(ptr, ptr)  # BOOL GetThreadContext(HANDLE hThread, LPCONTEXT lpContext)
+u32 GetThreadId(ptr)  # DWORD GetThreadId(HANDLE Thread)
+i32 GetThreadPriority(ptr)  # int GetThreadPriority(HANDLE hThread)
+i32 GetTimeFormatEx(ptr, u32, ptr, ptr, ptr, i32)  # int GetTimeFormatEx(LPCWSTR lpLocaleName, DWORD dwFlags, SYSTEMTIME * lpTime, LPCWSTR lpFormat, LPWSTR lpTimeStr, int cchTime)
+i32 GetTimeFormatW(u32, u32, ptr, ptr, ptr, i32)  # int GetTimeFormatW(LCID Locale, DWORD dwFlags, SYSTEMTIME * lpTime, LPCWSTR lpFormat, LPWSTR lpTimeStr, int cchTime)
+u32 GetTimeZoneInformation(ptr)  # DWORD GetTimeZoneInformation(LPTIME_ZONE_INFORMATION lpTimeZoneInformation)
+u32 GetUserDefaultLCID()  # LCID GetUserDefaultLCID(void)
+i32 GetUserDefaultLocaleName(ptr, i32)  # int GetUserDefaultLocaleName(LPWSTR lpLocaleName, int cchLocaleName)
+i32 GetVersionExA(ptr)  # BOOL GetVersionExA(LPOSVERSIONINFOA lpVersionInformation)
+ptr GlobalAlloc(u32, i64)  # HGLOBAL GlobalAlloc(UINT uFlags, SIZE_T dwBytes)
+ptr GlobalFree(ptr)  # HGLOBAL GlobalFree(HGLOBAL hMem)
+ptr GlobalLock(ptr)  # LPVOID GlobalLock(HGLOBAL hMem)
+void GlobalMemoryStatus(ptr)  # void GlobalMemoryStatus(LPMEMORYSTATUS lpBuffer)
+i32 GlobalMemoryStatusEx(ptr)  # BOOL GlobalMemoryStatusEx(LPMEMORYSTATUSEX lpBuffer)
+i32 GlobalUnlock(ptr)  # BOOL GlobalUnlock(HGLOBAL hMem)
+ptr HeapAlloc(ptr, u32, i64)  # LPVOID HeapAlloc(HANDLE hHeap, DWORD dwFlags, SIZE_T dwBytes)
+i32 HeapFree(ptr, u32, ptr)  # BOOL HeapFree(HANDLE hHeap, DWORD dwFlags, LPVOID lpMem)
+i32 HeapQueryInformation(ptr, i32, ptr, i64, ptr)  # BOOL HeapQueryInformation(HANDLE HeapHandle, HEAP_INFORMATION_CLASS HeapInformationClass, PVOID HeapInformation, SIZE_T HeapInformationLength, PSIZE_T ReturnLength)
+ptr HeapReAlloc(ptr, u32, ptr, i64)  # LPVOID HeapReAlloc(HANDLE hHeap, DWORD dwFlags, LPVOID lpMem, SIZE_T dwBytes)
+i64 HeapSize(ptr, u32, ptr)  # SIZE_T HeapSize(HANDLE hHeap, DWORD dwFlags, LPCVOID lpMem)
+i32 InitOnceExecuteOnce(ptr, ptr, ptr, ptr)  # BOOL InitOnceExecuteOnce(PINIT_ONCE InitOnce, PINIT_ONCE_FN InitFn, PVOID Parameter, LPVOID * Context)
+void InitializeConditionVariable(ptr)  # void InitializeConditionVariable(PCONDITION_VARIABLE ConditionVariable)
+void InitializeCriticalSection(ptr)  # void InitializeCriticalSection(LPCRITICAL_SECTION lpCriticalSection)
+i32 InitializeCriticalSectionAndSpinCount(ptr, u32)  # BOOL InitializeCriticalSectionAndSpinCount(LPCRITICAL_SECTION lpCriticalSection, DWORD dwSpinCount)
+i32 InitializeCriticalSectionEx(ptr, u32, u32)  # BOOL InitializeCriticalSectionEx(LPCRITICAL_SECTION lpCriticalSection, DWORD dwSpinCount, DWORD Flags)
+void InitializeSListHead(ptr)  # hand: void InitializeSListHead(PSLIST_HEADER ListHead)
+void InitializeSRWLock(ptr)  # void InitializeSRWLock(PSRWLOCK SRWLock)
+ptr InterlockedPushEntrySList(ptr, ptr)  # PSLIST_ENTRY.conflict InterlockedPushEntrySList(PSLIST_HEADER ListHead, PSLIST_ENTRY ListEntry)
+i32 IsDebuggerPresent()  # BOOL IsDebuggerPresent(void)
+i32 IsProcessorFeaturePresent(u32)  # BOOL IsProcessorFeaturePresent(DWORD ProcessorFeature)
+i32 IsValidCodePage(u32)  # BOOL IsValidCodePage(UINT CodePage)
+i32 IsValidLocale(u32, u32)  # BOOL IsValidLocale(LCID Locale, DWORD dwFlags)
+i32 LCMapStringEx(ptr, u32, ptr, i32, ptr, i32, ptr, ptr, i64)  # int LCMapStringEx(LPCWSTR lpLocaleName, DWORD dwMapFlags, LPCWSTR lpSrcStr, int cchSrc, LPWSTR lpDestStr, int cchDest, LPNLSVERSIONINFO lpVersionInformation, LPVOID lpReserved, LPARAM lParam)
+i32 LCMapStringW(u32, u32, ptr, i32, ptr, i32)  # int LCMapStringW(LCID Locale, DWORD dwMapFlags, LPCWSTR lpSrcStr, int cchSrc, LPWSTR lpDestStr, int cchDest)
+void LeaveCriticalSection(ptr)  # void LeaveCriticalSection(LPCRITICAL_SECTION lpCriticalSection)
+ptr LoadLibraryA(ptr)  # HMODULE LoadLibraryA(LPCSTR lpLibFileName)
+ptr LoadLibraryExW(ptr, ptr, u32)  # HMODULE LoadLibraryExW(LPCWSTR lpLibFileName, HANDLE hFile, DWORD dwFlags)
+ptr LoadLibraryW(ptr)  # HMODULE LoadLibraryW(LPCWSTR lpLibFileName)
+ptr LocalAlloc(u32, i64)  # HLOCAL LocalAlloc(UINT uFlags, SIZE_T uBytes)
+ptr LocalFree(ptr)  # HLOCAL LocalFree(HLOCAL hMem)
+ptr MapViewOfFile(ptr, u32, u32, u32, i64)  # LPVOID MapViewOfFile(HANDLE hFileMappingObject, DWORD dwDesiredAccess, DWORD dwFileOffsetHigh, DWORD dwFileOffsetLow, SIZE_T dwNumberOfBytesToMap)
+i32 MoveFileExW(ptr, ptr, u32)  # BOOL MoveFileExW(LPCWSTR lpExistingFileName, LPCWSTR lpNewFileName, DWORD dwFlags)
+i32 MultiByteToWideChar(u32, u32, ptr, i32, ptr, i32)  # int MultiByteToWideChar(UINT CodePage, DWORD dwFlags, LPCSTR lpMultiByteStr, int cbMultiByte, LPWSTR lpWideCharStr, int cchWideChar)
+ptr OpenThread(u32, i32, u32)  # HANDLE OpenThread(DWORD dwDesiredAccess, BOOL bInheritHandle, DWORD dwThreadId)
+void OutputDebugStringA(ptr)  # void OutputDebugStringA(LPCSTR lpOutputString)
+void OutputDebugStringW(ptr)  # void OutputDebugStringW(LPCWSTR lpOutputString)
+i32 PeekNamedPipe(ptr, ptr, u32, ptr, ptr, ptr)  # BOOL PeekNamedPipe(HANDLE hNamedPipe, LPVOID lpBuffer, DWORD nBufferSize, LPDWORD lpBytesRead, LPDWORD lpTotalBytesAvail, LPDWORD lpBytesLeftThisMessage)
+i32 QueryPerformanceCounter(ptr)  # BOOL QueryPerformanceCounter(LARGE_INTEGER * lpPerformanceCount)
+i32 QueryPerformanceFrequency(ptr)  # BOOL QueryPerformanceFrequency(LARGE_INTEGER * lpFrequency)
+void RaiseException(u32, u32, u32, ptr)  # void RaiseException(DWORD dwExceptionCode, DWORD dwExceptionFlags, DWORD nNumberOfArguments, ULONG_PTR * lpArguments)
+i32 ReadConsoleW(ptr, ptr, u32, ptr, ptr)  # BOOL ReadConsoleW(HANDLE hConsoleInput, LPVOID lpBuffer, DWORD nNumberOfCharsToRead, LPDWORD lpNumberOfCharsRead, PCONSOLE_READCONSOLE_CONTROL pInputControl)
+i32 ReadFile(ptr, ptr, u32, ptr, ptr)  # BOOL ReadFile(HANDLE hFile, LPVOID lpBuffer, DWORD nNumberOfBytesToRead, LPDWORD lpNumberOfBytesRead, LPOVERLAPPED lpOverlapped)
+i32 ReleaseMutex(ptr)  # BOOL ReleaseMutex(HANDLE hMutex)
+void ReleaseSRWLockExclusive(ptr)  # void ReleaseSRWLockExclusive(PSRWLOCK SRWLock)
+void ReleaseSRWLockShared(ptr)  # void ReleaseSRWLockShared(PSRWLOCK SRWLock)
+i32 ReleaseSemaphore(ptr, i32, ptr)  # BOOL ReleaseSemaphore(HANDLE hSemaphore, LONG lReleaseCount, LPLONG lpPreviousCount)
+u32 RemoveVectoredExceptionHandler(ptr)  # ULONG RemoveVectoredExceptionHandler(PVOID Handle)
+i32 ResetEvent(ptr)  # BOOL ResetEvent(HANDLE hEvent)
+u32 ResumeThread(ptr)  # DWORD ResumeThread(HANDLE hThread)
+void RtlCaptureContext(ptr)  # hand: void RtlCaptureContext(PCONTEXT ContextRecord)
+u16 RtlCaptureStackBackTrace(u32, u32, ptr, ptr)  # hand: WORD RtlCaptureStackBackTrace(DWORD FramesToSkip, DWORD FramesToCapture, PVOID *BackTrace, PDWORD BackTraceHash)
+ptr RtlLookupFunctionEntry(i64, ptr, ptr)  # PRUNTIME_FUNCTION RtlLookupFunctionEntry(DWORD64 ControlPc, PDWORD64 ImageBase, PUNWIND_HISTORY_TABLE HistoryTable)
+ptr RtlPcToFileHeader(ptr, ptr)  # PVOID RtlPcToFileHeader(PVOID PcValue, PVOID * BaseOfImage)
+void RtlUnwind(ptr, ptr, ptr, ptr)  # void RtlUnwind(PVOID TargetFrame, PVOID TargetIp, PEXCEPTION_RECORD ExceptionRecord, PVOID ReturnValue)
+void RtlUnwindEx(ptr, ptr, ptr, ptr, ptr, ptr)  # void RtlUnwindEx(PVOID TargetFrame, PVOID TargetIp, PEXCEPTION_RECORD ExceptionRecord, PVOID ReturnValue, PCONTEXT ContextRecord, PUNWIND_HISTORY_TABLE HistoryTable)
+ptr RtlVirtualUnwind(u32, i64, i64, ptr, ptr, ptr, ptr, ptr)  # PEXCEPTION_ROUTINE RtlVirtualUnwind(DWORD HandlerType, DWORD64 ImageBase, DWORD64 ControlPc, PRUNTIME_FUNCTION FunctionEntry, PCONTEXT ContextRecord, PVOID * HandlerData, PDWORD64 EstablisherFrame, PKNONVOLATILE_CONTEXT_POINTERS ContextPointers)
+i32 SetConsoleCtrlHandler(ptr, i32)  # BOOL SetConsoleCtrlHandler(PHANDLER_ROUTINE HandlerRoutine, BOOL Add)
+u32 SetCriticalSectionSpinCount(ptr, u32)  # DWORD SetCriticalSectionSpinCount(LPCRITICAL_SECTION lpCriticalSection, DWORD dwSpinCount)
+i32 SetCurrentDirectoryW(ptr)  # BOOL SetCurrentDirectoryW(LPCWSTR lpPathName)
+i32 SetEndOfFile(ptr)  # BOOL SetEndOfFile(HANDLE hFile)
+i32 SetEnvironmentVariableW(ptr, ptr)  # BOOL SetEnvironmentVariableW(LPCWSTR lpName, LPCWSTR lpValue)
+u32 SetErrorMode(u32)  # UINT SetErrorMode(UINT uMode)
+i32 SetEvent(ptr)  # BOOL SetEvent(HANDLE hEvent)
+i32 SetFileAttributesW(ptr, u32)  # BOOL SetFileAttributesW(LPCWSTR lpFileName, DWORD dwFileAttributes)
+i32 SetFileInformationByHandle(ptr, i32, ptr, u32)  # BOOL SetFileInformationByHandle(HANDLE hFile, FILE_INFO_BY_HANDLE_CLASS FileInformationClass, LPVOID lpFileInformation, DWORD dwBufferSize)
+u32 SetFilePointer(ptr, i32, ptr, u32)  # DWORD SetFilePointer(HANDLE hFile, LONG lDistanceToMove, PLONG lpDistanceToMoveHigh, DWORD dwMoveMethod)
+i32 SetFilePointerEx(ptr, i64, ptr, u32)  # BOOL SetFilePointerEx(HANDLE hFile, LARGE_INTEGER liDistanceToMove, PLARGE_INTEGER lpNewFilePointer, DWORD dwMoveMethod)
+void SetLastError(u32)  # void SetLastError(DWORD dwErrCode)
+i32 SetProcessWorkingSetSize(ptr, i64, i64)  # BOOL SetProcessWorkingSetSize(HANDLE hProcess, SIZE_T dwMinimumWorkingSetSize, SIZE_T dwMaximumWorkingSetSize)
+i32 SetStdHandle(u32, ptr)  # BOOL SetStdHandle(DWORD nStdHandle, HANDLE hHandle)
+i64 SetThreadAffinityMask(ptr, i64)  # DWORD_PTR SetThreadAffinityMask(HANDLE hThread, DWORD_PTR dwThreadAffinityMask)
+i32 SetThreadDescription(ptr, ptr)  # hand: HRESULT SetThreadDescription(HANDLE hThread, PCWSTR lpThreadDescription)
+i32 SetThreadPriority(ptr, i32)  # BOOL SetThreadPriority(HANDLE hThread, int nPriority)
+ptr SetUnhandledExceptionFilter(ptr)  # LPTOP_LEVEL_EXCEPTION_FILTER SetUnhandledExceptionFilter(LPTOP_LEVEL_EXCEPTION_FILTER lpTopLevelExceptionFilter)
+void Sleep(u32)  # void Sleep(DWORD dwMilliseconds)
+i32 SleepConditionVariableCS(ptr, ptr, u32)  # BOOL SleepConditionVariableCS(PCONDITION_VARIABLE ConditionVariable, PCRITICAL_SECTION CriticalSection, DWORD dwMilliseconds)
+u32 SleepEx(u32, i32)  # DWORD SleepEx(DWORD dwMilliseconds, BOOL bAlertable)
+void SubmitThreadpoolWork(ptr)  # void SubmitThreadpoolWork(PTP_WORK pwk)
+u32 SuspendThread(ptr)  # DWORD SuspendThread(HANDLE hThread)
+i32 SwitchToThread()  # BOOL SwitchToThread(void)
+i32 SystemTimeToFileTime(ptr, ptr)  # BOOL SystemTimeToFileTime(SYSTEMTIME * lpSystemTime, LPFILETIME lpFileTime)
+i32 SystemTimeToTzSpecificLocalTime(ptr, ptr, ptr)  # BOOL SystemTimeToTzSpecificLocalTime(TIME_ZONE_INFORMATION * lpTimeZoneInformation, SYSTEMTIME * lpUniversalTime, LPSYSTEMTIME lpLocalTime)
+i32 TerminateProcess(ptr, u32)  # BOOL TerminateProcess(HANDLE hProcess, UINT uExitCode)
+i32 Thread32First(ptr, ptr)  # hand: BOOL Thread32First(HANDLE hSnapshot, LPTHREADENTRY32 lpte)
+i32 Thread32Next(ptr, ptr)  # hand: BOOL Thread32Next(HANDLE hSnapshot, LPTHREADENTRY32 lpte)
+u32 TlsAlloc()  # DWORD TlsAlloc(void)
+i32 TlsFree(u32)  # BOOL TlsFree(DWORD dwTlsIndex)
+ptr TlsGetValue(u32)  # LPVOID TlsGetValue(DWORD dwTlsIndex)
+i32 TlsSetValue(u32, ptr)  # BOOL TlsSetValue(DWORD dwTlsIndex, LPVOID lpTlsValue)
+u8 TryAcquireSRWLockExclusive(ptr)  # BOOLEAN TryAcquireSRWLockExclusive(PSRWLOCK SRWLock)
+i32 TryEnterCriticalSection(ptr)  # BOOL TryEnterCriticalSection(LPCRITICAL_SECTION lpCriticalSection)
+i32 UnhandledExceptionFilter(ptr)  # LONG UnhandledExceptionFilter(_EXCEPTION_POINTERS * ExceptionInfo)
+i32 UnmapViewOfFile(ptr)  # BOOL UnmapViewOfFile(LPCVOID lpBaseAddress)
+i64 VerSetConditionMask(i64, u32, u8)  # hand: ULONGLONG VerSetConditionMask(ULONGLONG ConditionMask, DWORD TypeMask, BYTE Condition)
+i32 VerifyVersionInfoW(ptr, u32, i64)  # BOOL VerifyVersionInfoW(LPOSVERSIONINFOEXW lpVersionInformation, DWORD dwTypeMask, DWORDLONG dwlConditionMask)
+ptr VirtualAlloc(ptr, i64, u32, u32)  # LPVOID VirtualAlloc(LPVOID lpAddress, SIZE_T dwSize, DWORD flAllocationType, DWORD flProtect)
+i32 VirtualFree(ptr, i64, u32)  # BOOL VirtualFree(LPVOID lpAddress, SIZE_T dwSize, DWORD dwFreeType)
+i32 VirtualLock(ptr, i64)  # BOOL VirtualLock(LPVOID lpAddress, SIZE_T dwSize)
+i32 VirtualProtect(ptr, i64, u32, ptr)  # BOOL VirtualProtect(LPVOID lpAddress, SIZE_T dwSize, DWORD flNewProtect, PDWORD lpflOldProtect)
+i64 VirtualQuery(ptr, ptr, i64)  # SIZE_T VirtualQuery(LPCVOID lpAddress, PMEMORY_BASIC_INFORMATION lpBuffer, SIZE_T dwLength)
+i32 VirtualUnlock(ptr, i64)  # BOOL VirtualUnlock(LPVOID lpAddress, SIZE_T dwSize)
+u32 WaitForMultipleObjects(u32, ptr, i32, u32)  # DWORD WaitForMultipleObjects(DWORD nCount, HANDLE * lpHandles, BOOL bWaitAll, DWORD dwMilliseconds)
+u32 WaitForMultipleObjectsEx(u32, ptr, i32, u32, i32)  # DWORD WaitForMultipleObjectsEx(DWORD nCount, HANDLE * lpHandles, BOOL bWaitAll, DWORD dwMilliseconds, BOOL bAlertable)
+u32 WaitForSingleObject(ptr, u32)  # DWORD WaitForSingleObject(HANDLE hHandle, DWORD dwMilliseconds)
+u32 WaitForSingleObjectEx(ptr, u32, i32)  # DWORD WaitForSingleObjectEx(HANDLE hHandle, DWORD dwMilliseconds, BOOL bAlertable)
+void WaitForThreadpoolWorkCallbacks(ptr, i32)  # void WaitForThreadpoolWorkCallbacks(PTP_WORK pwk, BOOL fCancelPendingCallbacks)
+void WakeAllConditionVariable(ptr)  # void WakeAllConditionVariable(PCONDITION_VARIABLE ConditionVariable)
+void WakeConditionVariable(ptr)  # void WakeConditionVariable(PCONDITION_VARIABLE ConditionVariable)
+i32 WideCharToMultiByte(u32, u32, ptr, i32, ptr, i32, ptr, ptr)  # int WideCharToMultiByte(UINT CodePage, DWORD dwFlags, LPCWSTR lpWideCharStr, int cchWideChar, LPSTR lpMultiByteStr, int cbMultiByte, LPCSTR lpDefaultChar, LPBOOL lpUsedDefaultChar)
+i32 WriteConsoleW(ptr, ptr, u32, ptr, ptr)  # BOOL WriteConsoleW(HANDLE hConsoleOutput, void * lpBuffer, DWORD nNumberOfCharsToWrite, LPDWORD lpNumberOfCharsWritten, LPVOID lpReserved)
+i32 WriteFile(ptr, ptr, u32, ptr, ptr)  # BOOL WriteFile(HANDLE hFile, LPCVOID lpBuffer, DWORD nNumberOfBytesToWrite, LPDWORD lpNumberOfBytesWritten, LPOVERLAPPED lpOverlapped)
+i32 lstrcmpW(ptr, ptr)  # int lstrcmpW(LPCWSTR lpString1, LPCWSTR lpString2)
+
+[libcurl.dll]
+void curl_easy_cleanup(ptr)  # hand: void curl_easy_cleanup(CURL *curl)
+i32 curl_easy_getinfo(ptr, i32, ...)  # hand: CURLcode curl_easy_getinfo(CURL *curl, CURLINFO info, ...)
+ptr curl_easy_init()  # hand: CURL *curl_easy_init(void)
+i32 curl_easy_setopt(ptr, i32, ...)  # hand: CURLcode curl_easy_setopt(CURL *curl, CURLoption option, ...)
+ptr curl_easy_strerror(i32)  # hand: const char *curl_easy_strerror(CURLcode)
+void curl_global_cleanup()  # hand: void curl_global_cleanup(void)
+i32 curl_global_init_mem(i32, ptr, ptr, ptr, ptr, ptr)  # hand: CURLcode curl_global_init_mem(long flags, curl_malloc_callback, curl_free_callback, curl_realloc_callback, curl_strdup_callback, curl_calloc_callback)
+i32 curl_multi_add_handle(ptr, ptr)  # hand: CURLMcode curl_multi_add_handle(CURLM *multi_handle, CURL *curl_handle)
+i32 curl_multi_cleanup(ptr)  # hand: CURLMcode curl_multi_cleanup(CURLM *multi_handle)
+ptr curl_multi_info_read(ptr, ptr)  # hand: CURLMsg *curl_multi_info_read(CURLM *multi_handle, int *msgs_in_queue)
+ptr curl_multi_init()  # hand: CURLM *curl_multi_init(void)
+i32 curl_multi_perform(ptr, ptr)  # hand: CURLMcode curl_multi_perform(CURLM *multi_handle, int *running_handles)
+i32 curl_multi_remove_handle(ptr, ptr)  # hand: CURLMcode curl_multi_remove_handle(CURLM *multi_handle, CURL *curl_handle)
+ptr curl_slist_append(ptr, ptr)  # hand: struct curl_slist *curl_slist_append(struct curl_slist *, const char *)
+void curl_slist_free_all(ptr)  # hand: void curl_slist_free_all(struct curl_slist *)
+
+[libxess.dll]
+i32 xessD3D12CreateContext(ptr, ptr)  # hand: xess_result_t xessD3D12CreateContext(ID3D12Device *pDevice, xess_context_handle_t *phContext)
+i32 xessD3D12Execute(ptr, ptr, ptr)  # hand: xess_result_t xessD3D12Execute(xess_context_handle_t hContext, ID3D12GraphicsCommandList *pCommandList, const xess_d3d12_execute_params_t *pExecParams)
+i32 xessD3D12Init(ptr, ptr)  # hand: xess_result_t xessD3D12Init(xess_context_handle_t hContext, const xess_d3d12_init_params_t *pInitParams)
+i32 xessDestroyContext(ptr)  # hand: xess_result_t xessDestroyContext(xess_context_handle_t hContext)
+i32 xessGetInputResolution(ptr, ptr, i32, ptr)  # hand: xess_result_t xessGetInputResolution(xess_context_handle_t hContext, const xess_2d_t *pOutputResolution, xess_quality_settings_t qualitySettings, xess_2d_t *pInputResolution)
+i32 xessGetVersion(ptr)  # hand: xess_result_t xessGetVersion(xess_version_t *pVersion)
+i32 xessSetVelocityScale(ptr, f32, f32)  # hand: xess_result_t xessSetVelocityScale(xess_context_handle_t hContext, float x, float y)
+
+[mscoree.dll]
+void CorExitProcess(i32)  # dynamic: void CorExitProcess(int exitCode)
+
+[nvapi64.dll]
+ptr nvapi_QueryInterface(u32)  # dynamic: void *nvapi_QueryInterface(unsigned int id)
+
+[nvcamerasdk64.dll]
+i32 setConfiguration(ptr)  # hand: ansel::SetConfigurationStatus ansel::setConfiguration(const ansel::Configuration &cfg)
+void updateCamera(ptr)  # hand: void ansel::updateCamera(ansel::Camera &camera)
+
+[ole32.dll]
+i32 CoCreateGuid(ptr)  # HRESULT CoCreateGuid(GUID * pguid)
+i32 CoCreateInstance(ptr, ptr, u32, ptr, ptr)  # HRESULT CoCreateInstance(IID * rclsid, LPUNKNOWN pUnkOuter, DWORD dwClsContext, IID * riid, LPVOID * ppv)
+i32 CoInitialize(ptr)  # HRESULT CoInitialize(LPVOID pvReserved)
+i32 CoInitializeEx(ptr, u32)  # HRESULT CoInitializeEx(LPVOID pvReserved, DWORD dwCoInit)
+i32 CoInitializeSecurity(ptr, i32, ptr, ptr, u32, u32, ptr, u32, ptr)  # HRESULT CoInitializeSecurity(PSECURITY_DESCRIPTOR pSecDesc, LONG cAuthSvc, SOLE_AUTHENTICATION_SERVICE * asAuthSvc, void * pReserved1, DWORD dwAuthnLevel, DWORD dwImpLevel, void * pAuthList, DWORD dwCapabilities, void * pReserved3)
+i32 CoSetProxyBlanket(ptr, u32, u32, ptr, u32, u32, ptr, u32)  # HRESULT CoSetProxyBlanket(IUnknown * pProxy, DWORD dwAuthnSvc, DWORD dwAuthzSvc, OLECHAR * pServerPrincName, DWORD dwAuthnLevel, DWORD dwImpLevel, RPC_AUTH_IDENTITY_HANDLE pAuthInfo, DWORD dwCapabilities)
+ptr CoTaskMemAlloc(i64)  # LPVOID CoTaskMemAlloc(SIZE_T cb)
+void CoTaskMemFree(ptr)  # void CoTaskMemFree(LPVOID pv)
+void CoUninitialize()  # void CoUninitialize(void)
+i32 PropVariantClear(ptr)  # HRESULT PropVariantClear(PROPVARIANT * pvar)
+i32 StringFromGUID2(ptr, ptr, i32)  # int StringFromGUID2(GUID * rguid, LPOLESTR lpsz, int cchMax)
+
+[oleaut32.dll]
+ptr SysAllocString(ptr) @2  # hand: BSTR SysAllocString(const OLECHAR *psz)
+void SysFreeString(ptr) @6  # hand: void SysFreeString(BSTR bstrString)
+i32 VariantClear(ptr) @9  # hand: HRESULT VariantClear(VARIANTARG *pvarg)
+
+[physx3common_x64.dll]
+void ??$Collide@$00$00$0A@@HybridOBBCollider@Gu@physx@@QEAAXAEBVBox@12@AEBURTreeMidphaseData@12@PEAUVolumeColliderTrigCallback@12@PEBVMatrix34@Cm@2@3@Z(ptr, ptr, ptr, ptr, ptr, ptr)  # void Collide<1,1,0>(HybridOBBCollider * this, Box * param_1, RTreeMidphaseData * param_2, VolumeColliderTrigCallback * param_3, Matrix34 * param_4, Matrix34 * param_5) [__thiscall]
+ptr ??0AABBTree@Gu@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined AABBTree(AABBTree * this) [__thiscall]
+ptr ??0BigConvexData@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined BigConvexData(BigConvexData * this) [__thiscall]
+ptr ??0Container@Gu@physx@@QEAA@AEBV012@@Z(ptr, ptr)  # checked: class types by value, see the header; undefined Container(Container * this, Container * param_1) [__thiscall]
+ptr ??0Container@Gu@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined Container(Container * this) [__thiscall]
+ptr ??0ConvexMesh@Gu@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined ConvexMesh(ConvexMesh * this) [__thiscall]
+ptr ??0FPUGuard@shdfnd@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined FPUGuard(FPUGuard * this) [__thiscall]
+ptr ??0GeometryUnion@Gu@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined GeometryUnion(GeometryUnion * this) [__thiscall]
+ptr ??0GuMeshFactory@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined GuMeshFactory(GuMeshFactory * this) [__thiscall]
+ptr ??0HeightField@Gu@physx@@QEAA@PEAVGuMeshFactory@2@@Z(ptr, ptr)  # checked: class types by value, see the header; undefined HeightField(HeightField * this, GuMeshFactory * param_1) [__thiscall]
+ptr ??0MutexImpl@shdfnd@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined MutexImpl(MutexImpl * this) [__thiscall]
+ptr ??0PolygonalBox@Gu@physx@@QEAA@AEBVPxVec3@2@@Z(ptr, ptr)  # checked: class types by value, see the header; undefined PolygonalBox(PolygonalBox * this, PxVec3 * param_1) [__thiscall]
+ptr ??0PsModuleUpdateLoader@shdfnd@physx@@QEAA@PEBD@Z(ptr, ptr)  # checked: class types by value, see the header; undefined PsModuleUpdateLoader(PsModuleUpdateLoader * this, char * param_1) [__thiscall]
+ptr ??0RadixSortBuffered@Gu@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined RadixSortBuffered(RadixSortBuffered * this) [__thiscall]
+ptr ??0ReadWriteLock@shdfnd@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined ReadWriteLock(ReadWriteLock * this) [__thiscall]
+ptr ??0RenderOutput@Cm@physx@@QEAA@AEAVRenderBuffer@12@@Z(ptr, ptr)  # checked: class types by value, see the header; undefined RenderOutput(RenderOutput * this, RenderBuffer * param_1) [__thiscall]
+ptr ??0RenderOutput@Cm@physx@@QEAA@AEBV012@@Z(ptr, ptr)  # checked: class types by value, see the header; undefined RenderOutput(RenderOutput * this, RenderOutput * param_1) [__thiscall]
+ptr ??0SListImpl@shdfnd@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined SListImpl(SListImpl * this) [__thiscall]
+ptr ??0SeparatingAxes@Gu@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined SeparatingAxes(SeparatingAxes * this) [__thiscall]
+ptr ??0Socket@shdfnd@physx@@QEAA@_N@Z(ptr, u8)  # checked: class types by value, see the header; undefined Socket(Socket * this, bool param_1) [__thiscall]
+ptr ??0SyncImpl@shdfnd@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined SyncImpl(SyncImpl * this) [__thiscall]
+ptr ??0ThreadImpl@shdfnd@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined ThreadImpl(ThreadImpl * this) [__thiscall]
+ptr ??0Time@shdfnd@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined Time(Time * this) [__thiscall]
+ptr ??0TriangleMesh@Gu@physx@@QEAA@XZ(ptr)  # checked: class types by value, see the header; undefined TriangleMesh(TriangleMesh * this) [__thiscall]
+void ??1AABBTree@Gu@physx@@QEAA@XZ(ptr)  # void ~AABBTree(AABBTree * this) [__thiscall]
+void ??1BigConvexData@physx@@QEAA@XZ(ptr)  # void ~BigConvexData(BigConvexData * this) [__thiscall]
+void ??1Container@Gu@physx@@QEAA@XZ(ptr)  # void ~Container(Container * this) [__thiscall]
+void ??1ConvexMesh@Gu@physx@@MEAA@XZ(ptr)  # void ~ConvexMesh(ConvexMesh * this) [__thiscall]
+void ??1FPUGuard@shdfnd@physx@@QEAA@XZ(ptr)  # void ~FPUGuard(FPUGuard * this) [__thiscall]
+void ??1GuMeshFactory@physx@@MEAA@XZ(ptr)  # void ~GuMeshFactory(GuMeshFactory * this) [__thiscall]
+void ??1MutexImpl@shdfnd@physx@@QEAA@XZ(ptr)  # void ~MutexImpl(MutexImpl * this) [__thiscall]
+void ??1PsModuleUpdateLoader@shdfnd@physx@@QEAA@XZ(ptr)  # void ~PsModuleUpdateLoader(PsModuleUpdateLoader * this) [__thiscall]
+void ??1PxHeightField@physx@@MEAA@XZ(ptr)  # void ~PxHeightField(PxHeightField * this) [__thiscall]
+void ??1RWSpinLock@shdfnd@physx@@QEAA@XZ(ptr)  # void ~RWSpinLock(RWSpinLock * this) [__thiscall]
+void ??1RadixSortBuffered@Gu@physx@@UEAA@XZ(ptr)  # void ~RadixSortBuffered(RadixSortBuffered * this) [__thiscall]
+void ??1ReadWriteLock@shdfnd@physx@@QEAA@XZ(ptr)  # void ~ReadWriteLock(ReadWriteLock * this) [__thiscall]
+void ??1SListImpl@shdfnd@physx@@QEAA@XZ(ptr)  # void ~SListImpl(SListImpl * this) [__thiscall]
+void ??1Socket@shdfnd@physx@@UEAA@XZ(ptr)  # void ~Socket(Socket * this) [__thiscall]
+void ??1SyncImpl@shdfnd@physx@@QEAA@XZ(ptr)  # void ~SyncImpl(SyncImpl * this) [__thiscall]
+void ??1ThreadImpl@shdfnd@physx@@QEAA@XZ(ptr)  # void ~ThreadImpl(ThreadImpl * this) [__thiscall]
+void ??1TriangleMesh@Gu@physx@@MEAA@XZ(ptr)  # void ~TriangleMesh(TriangleMesh * this) [__thiscall]
+ptr ??6Cm@physx@@YAAEAVRenderOutput@01@AEAV201@AEBUDebugArrow@01@@Z(ptr, ptr)  # RenderOutput * operator<<(RenderOutput * param_1, DebugArrow * param_2)
+ptr ??6Cm@physx@@YAAEAVRenderOutput@01@AEAV201@AEBUDebugBasis@01@@Z(ptr, ptr)  # RenderOutput * operator<<(RenderOutput * param_1, DebugBasis * param_2)
+ptr ??6Cm@physx@@YAAEAVRenderOutput@01@AEAV201@AEBUDebugBox@01@@Z(ptr, ptr)  # RenderOutput * operator<<(RenderOutput * param_1, DebugBox * param_2)
+ptr ??6Cm@physx@@YAAEAVRenderOutput@01@AEAV201@AEBUDebugCircle@01@@Z(ptr, ptr)  # RenderOutput * operator<<(RenderOutput * param_1, DebugCircle * param_2)
+ptr ??6RenderOutput@Cm@physx@@QEAAAEAV012@AEBVPxMat44@2@@Z(ptr, ptr)  # RenderOutput * operator<<(RenderOutput * this, PxMat44 * param_1) [__thiscall]
+ptr ??6RenderOutput@Cm@physx@@QEAAAEAV012@AEBVPxTransform@2@@Z(ptr, ptr)  # RenderOutput * operator<<(RenderOutput * this, PxTransform * param_1) [__thiscall]
+ptr ??6RenderOutput@Cm@physx@@QEAAAEAV012@I@Z(ptr, u32)  # RenderOutput * operator<<(RenderOutput * this, uint param_1) [__thiscall]
+ptr ??6RenderOutput@Cm@physx@@QEAAAEAV012@VPxVec3@2@@Z(ptr, ptr)  # checked: class types by value, see the header; RenderOutput * operator<<(RenderOutput * this, PxVec3 param_1) [__thiscall]
+ptr ??6RenderOutput@Cm@physx@@QEAAAEAV012@W4Primitive@012@@Z(ptr, i32)  # RenderOutput * operator<<(RenderOutput * this, Primitive param_1) [__thiscall]
+void ?Acquire@RWSpinLock@shdfnd@physx@@QEAAXXZ(ptr)  # void Acquire(RWSpinLock * this) [__thiscall]
+void ?AcquireShared@RWSpinLock@shdfnd@physx@@QEAAXXZ(ptr)  # void AcquireShared(RWSpinLock * this) [__thiscall]
+u8 ?Build@AABBTree@Gu@physx@@QEAA_NPEAVAABBTreeBuilder@23@@Z(ptr, ptr)  # bool Build(AABBTree * this, AABBTreeBuilder * param_1) [__thiscall]
+u8 ?CompleteBoxPruning@Gu@physx@@YA_NPEBVPxBounds3@2@IAEAV?$Array@IV?$ReflectionAllocator@I@shdfnd@physx@@@shdfnd@2@AEBVAxes@12@@Z(ptr, u32, ptr, ptr)  # bool CompleteBoxPruning(PxBounds3 * param_1, uint param_2, Array<unsigned_int,physx::shdfnd::ReflectionAllocator<unsigned_int>_> * param_3, Axes * param_4)
+u8 ?ComputeNewellPlane@Gu@physx@@YA_NAEAVPxPlane@2@IPEBEPEBVPxVec3@2@@Z(ptr, u32, ptr, ptr)  # bool ComputeNewellPlane(PxPlane * param_1, uint param_2, uchar * param_3, PxVec3 * param_4)
+u8 ?Contains@Container@Gu@physx@@QEBA_NIPEAI@Z(ptr, u32, ptr)  # bool Contains(Container * this, uint param_1, uint * param_2) [__thiscall]
+void ?CreateOffsets@BigConvexData@physx@@IEAAXXZ(ptr)  # void CreateOffsets(BigConvexData * this) [__thiscall]
+ptr ?Empty@Container@Gu@physx@@QEAAAEAV123@XZ(ptr)  # Container * Empty(Container * this) [__thiscall]
+u32 ?GJKRelative@Gu@physx@@YAIAEBVCapsuleV@12@AEBVConvexHullV@12@AEBVPsMatTransformV@aos@shdfnd@2@AEAT__m128@@333@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # uint GJKRelative(CapsuleV * param_1, ConvexHullV * param_2, PsMatTransformV * param_3, __m128 * param_4, __m128 * param_5, __m128 * param_6, __m128 * param_7)
+u8 ?GJKRelativeRayCast@Gu@physx@@YA_NAEAVBoxV@12@0AEBVPsMatTransformV@aos@shdfnd@2@AEBT__m128@@22AEAT7@33M_N@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, f32, u8)  # bool GJKRelativeRayCast(BoxV * param_1, BoxV * param_2, PsMatTransformV * param_3, __m128 * param_4, __m128 * param_5, __m128 * param_6, __m128 * param_7, __m128 * param_8, __m128 * param_9, float param_10, bool param_11)
+u8 ?GJKRelativeRayCast@Gu@physx@@YA_NAEAVBoxV@12@AEAVConvexHullV@12@AEBVPsMatTransformV@aos@shdfnd@2@AEBT__m128@@33AEAT8@44M_N@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, f32, u8)  # bool GJKRelativeRayCast(BoxV * param_1, ConvexHullV * param_2, PsMatTransformV * param_3, __m128 * param_4, __m128 * param_5, __m128 * param_6, __m128 * param_7, __m128 * param_8, __m128 * param_9, float param_10, bool param_11)
+u8 ?GJKRelativeRayCast@Gu@physx@@YA_NAEAVCapsuleV@12@0AEBVPsMatTransformV@aos@shdfnd@2@AEBT__m128@@22AEAT7@33M_N@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, f32, u8)  # bool GJKRelativeRayCast(CapsuleV * param_1, CapsuleV * param_2, PsMatTransformV * param_3, __m128 * param_4, __m128 * param_5, __m128 * param_6, __m128 * param_7, __m128 * param_8, __m128 * param_9, float param_10, bool param_11)
+u8 ?GJKRelativeRayCast@Gu@physx@@YA_NAEAVCapsuleV@12@AEAVBoxV@12@AEBVPsMatTransformV@aos@shdfnd@2@AEBT__m128@@33AEAT8@44M_N@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, f32, u8)  # bool GJKRelativeRayCast(CapsuleV * param_1, BoxV * param_2, PsMatTransformV * param_3, __m128 * param_4, __m128 * param_5, __m128 * param_6, __m128 * param_7, __m128 * param_8, __m128 * param_9, float param_10, bool param_11)
+u8 ?GJKRelativeRayCast@Gu@physx@@YA_NAEAVCapsuleV@12@AEAVConvexHullV@12@AEBVPsMatTransformV@aos@shdfnd@2@AEBT__m128@@33AEAT8@44M_N@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, f32, u8)  # bool GJKRelativeRayCast(CapsuleV * param_1, ConvexHullV * param_2, PsMatTransformV * param_3, __m128 * param_4, __m128 * param_5, __m128 * param_6, __m128 * param_7, __m128 * param_8, __m128 * param_9, float param_10, bool param_11)
+u8 ?GJKRelativeRayCast@Gu@physx@@YA_NAEAVConvexHullV@12@0AEBVPsMatTransformV@aos@shdfnd@2@AEBT__m128@@22AEAT7@33M_N@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, f32, u8)  # bool GJKRelativeRayCast(ConvexHullV * param_1, ConvexHullV * param_2, PsMatTransformV * param_3, __m128 * param_4, __m128 * param_5, __m128 * param_6, __m128 * param_7, __m128 * param_8, __m128 * param_9, float param_10, bool param_11)
+u8 ?GJKRelativeRayCast@Gu@physx@@YA_NAEAVTriangleV@12@AEAVBoxV@12@AEBVPsMatTransformV@aos@shdfnd@2@AEBT__m128@@33AEAT8@44M_N@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, f32, u8)  # bool GJKRelativeRayCast(TriangleV * param_1, BoxV * param_2, PsMatTransformV * param_3, __m128 * param_4, __m128 * param_5, __m128 * param_6, __m128 * param_7, __m128 * param_8, __m128 * param_9, float param_10, bool param_11)
+u8 ?GJKRelativeRayCast@Gu@physx@@YA_NAEAVTriangleV@12@AEAVCapsuleV@12@AEBVPsMatTransformV@aos@shdfnd@2@AEBT__m128@@33AEAT8@44M_N@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, f32, u8)  # bool GJKRelativeRayCast(TriangleV * param_1, CapsuleV * param_2, PsMatTransformV * param_3, __m128 * param_4, __m128 * param_5, __m128 * param_6, __m128 * param_7, __m128 * param_8, __m128 * param_9, float param_10, bool param_11)
+u8 ?GJKRelativeRayCast@Gu@physx@@YA_NAEAVTriangleV@12@AEAVConvexHullV@12@AEBVPsMatTransformV@aos@shdfnd@2@AEBT__m128@@33AEAT8@44M_N@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, f32, u8)  # bool GJKRelativeRayCast(TriangleV * param_1, ConvexHullV * param_2, PsMatTransformV * param_3, __m128 * param_4, __m128 * param_5, __m128 * param_6, __m128 * param_7, __m128 * param_8, __m128 * param_9, float param_10, bool param_11)
+ptr ?GetBroadPhase@Basic@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetBroadPhase(void)
+ptr ?GetCollision@Basic@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetCollision(void)
+ptr ?GetGeomOverlapMethodTable@Gu@physx@@YAP6A_NAEBVPxGeometry@2@AEBVPxTransform@2@01PEAUTriggerCache@12@@ZHH@Z(i32, i32)  # _func_bool_PxGeometry_ptr_PxTransform_ptr_PxGeometry_ptr_PxTransform_ptr_TriggerCache_ptr * GetGeomOverlapMethodTable(int param_1, int param_2)
+ptr ?GetNarrowPhase@Basic@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetNarrowPhase(void)
+ptr ?GetParticleSystemSim_shapesUpdateProcessing@Sim@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetParticleSystemSim_shapesUpdateProcessing(void)
+ptr ?GetPxsAtomIntegration@SimTask@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetPxsAtomIntegration(void)
+ptr ?GetPxsDynamicsSolver@SimTask@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetPxsDynamicsSolver(void)
+ptr ?GetPxsFluidCollision@SimTask@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetPxsFluidCollision(void)
+ptr ?GetPxsFluidDynamics@SimTask@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetPxsFluidDynamics(void)
+ptr ?GetPxsParallelSolve@SimTask@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetPxsParallelSolve(void)
+ptr ?GetRigidBodySolver@Basic@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetRigidBodySolver(void)
+ptr ?GetScCCDBroadPhaseComplete@SimTask@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetScCCDBroadPhaseComplete(void)
+ptr ?GetapplyExternalImpulses@Articulations@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetapplyExternalImpulses(void)
+ptr ?GetapplyJointDrives@Articulations@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetapplyJointDrives(void)
+ptr ?GetbroadPhase@Sim@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetbroadPhase(void)
+ptr ?GetbrokenEdgeIslands@IslandGen@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetbrokenEdgeIslands(void)
+ptr ?GetccdPair@Sim@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetccdPair(void)
+ptr ?GetcomputeJointDrives@Articulations@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetcomputeJointDrives(void)
+ptr ?GetcreatedNodes@IslandGen@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetcreatedNodes(void)
+ptr ?GetdeletedNodesEdges@IslandGen@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetdeletedNodesEdges(void)
+ptr ?GetduplicateKinematicNodes@IslandGen@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetduplicateKinematicNodes(void)
+ptr ?GetemptyIslands@IslandGen@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetemptyIslands(void)
+ptr ?GetfinishModifiablePairs@Sim@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetfinishModifiablePairs(void)
+ptr ?Getintegrate@Articulations@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * Getintegrate(void)
+ptr ?GetjoinedEdges@IslandGen@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetjoinedEdges(void)
+ptr ?GetjointLoads@Articulations@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetjointLoads(void)
+ptr ?GetnarrowPhaseMerge@Sim@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetnarrowPhaseMerge(void)
+ptr ?GetprepareDataBlock@Articulations@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetprepareDataBlock(void)
+ptr ?GetprepareFsData@Articulations@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetprepareFsData(void)
+ptr ?GetprocessSleepingIslands@IslandGen@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetprocessSleepingIslands(void)
+ptr ?GetpropagateDrivenInertia@Articulations@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetpropagateDrivenInertia(void)
+ptr ?GetqueueNarrowPhase@Sim@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetqueueNarrowPhase(void)
+ptr ?GetsetupConstraints@Articulations@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetsetupConstraints(void)
+ptr ?GetsetupDrives@Articulations@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetsetupDrives(void)
+ptr ?GetsetupProject@Articulations@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetsetupProject(void)
+ptr ?Getsimulate@SimAPI@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * Getsimulate(void)
+ptr ?GetupdateVolumes@Sim@ProfileEventId@Cm@physx@@SAAEBUPxProfileEventId@4@XZ()  # PxProfileEventId * GetupdateVolumes(void)
+void ?InitSharedBuffers@Container@Gu@physx@@QEAAXIPEAI_N@Z(ptr, u32, ptr, u8)  # void InitSharedBuffers(Container * this, uint param_1, uint * param_2, bool param_3) [__thiscall]
+ptr ?LoadModule@PsModuleUpdateLoader@shdfnd@physx@@QEAAPEAUHINSTANCE__@@PEBD0@Z(ptr, ptr, ptr)  # HINSTANCE__ * LoadModule(PsModuleUpdateLoader * this, char * param_1, char * param_2) [__thiscall]
+void ?MarkForRefit@AABBTree@Gu@physx@@QEAAXI@Z(ptr, u32)  # void MarkForRefit(AABBTree * this, uint param_1) [__thiscall]
+u32 ?ProgressiveBuild@AABBTree@Gu@physx@@QEAAIPEAVAABBTreeBuilder@23@II@Z(ptr, ptr, u32, u32)  # uint ProgressiveBuild(AABBTree * this, AABBTreeBuilder * param_1, uint param_2, uint param_3) [__thiscall]
+ptr ?PxCreateCollection@@YAPEAVPxCollection@physx@@XZ()  # PxCollection * PxCreateCollection(void)
+sret ?PxDiagonalize@physx@@YA?AVPxVec3@1@AEBVPxMat33@1@AEAVPxQuat@1@@Z(sret, ptr, ptr)  # checked: class types by value, see the header; PxVec3 PxDiagonalize(PxMat33 * param_1, PxQuat * param_2)
+sret ?PxTransformFromPlaneEquation@physx@@YA?AVPxTransform@1@AEBVPxPlane@1@@Z(sret, ptr)  # checked: class types by value, see the header; PxTransform PxTransformFromPlaneEquation(PxPlane * param_1)
+sret ?PxTransformFromSegment@physx@@YA?AVPxTransform@1@AEBVPxVec3@1@0PEAM@Z(sret, ptr, ptr, ptr)  # checked: class types by value, see the header; PxTransform PxTransformFromSegment(PxVec3 * param_1, PxVec3 * param_2, float * param_3)
+u8 ?Refit2@AABBTree@Gu@physx@@QEAA_NPEAVAABBTreeBuilder@23@PEAI@Z(ptr, ptr, ptr)  # bool Refit2(AABBTree * this, AABBTreeBuilder * param_1, uint * param_2) [__thiscall]
+void ?RefitMarked@AABBTree@Gu@physx@@QEAAXIPEBVPxBounds3@3@PEAI@Z(ptr, u32, ptr, ptr)  # void RefitMarked(AABBTree * this, uint param_1, PxBounds3 * param_2, uint * param_3) [__thiscall]
+u8 ?Resize@Container@Gu@physx@@AEAA_NI@Z(ptr, u32)  # bool Resize(Container * this, uint param_1) [__thiscall]
+u8 ?SetSize@Container@Gu@physx@@QEAA_NI@Z(ptr, u32)  # bool SetSize(Container * this, uint param_1) [__thiscall]
+void ?ShiftOrigin@AABBTree@Gu@physx@@QEAAXAEBVPxVec3@3@@Z(ptr, ptr)  # void ShiftOrigin(AABBTree * this, PxVec3 * param_1) [__thiscall]
+ptr ?Sort@RadixSortBuffered@Gu@physx@@QEAAAEAV123@PEBIIW4RadixHint@23@@Z(ptr, ptr, u32, i32)  # RadixSortBuffered * Sort(RadixSortBuffered * this, uint * param_1, uint param_2, RadixHint param_3) [__thiscall]
+ptr ?Sort@RadixSortBuffered@Gu@physx@@QEAAAEAV123@PEBMI@Z(ptr, ptr, u32)  # RadixSortBuffered * Sort(RadixSortBuffered * this, float * param_1, uint param_2) [__thiscall]
+void ?StoreIndices@Gu@physx@@YAXGIPEBGAEAVPxOutputStream@2@_N@Z(u16, u32, ptr, ptr, u8)  # void StoreIndices(ushort param_1, uint param_2, ushort * param_3, PxOutputStream * param_4, bool param_5)
+u32 ?TlsAlloc@shdfnd@physx@@YAIXZ()  # uint TlsAlloc(void)
+void ?TlsFree@shdfnd@physx@@YAXI@Z(u32)  # void TlsFree(uint param_1)
+ptr ?TlsGet@shdfnd@physx@@YAPEAXI@Z(u32)  # void * TlsGet(uint param_1)
+u32 ?TlsSet@shdfnd@physx@@YAIIPEAX@Z(u32, ptr)  # uint TlsSet(uint param_1, void * param_2)
+u8 ?addAxis@SeparatingAxes@Gu@physx@@QEAA_NAEBVPxVec3@3@@Z(ptr, ptr)  # bool addAxis(SeparatingAxes * this, PxVec3 * param_1) [__thiscall]
+void ?addConvexMesh@GuMeshFactory@physx@@QEAAXPEAVConvexMesh@Gu@2@_N@Z(ptr, ptr, u8)  # void addConvexMesh(GuMeshFactory * this, ConvexMesh * param_1, bool param_2) [__thiscall]
+void ?addFactoryListener@GuMeshFactory@physx@@QEAAXAEAVGuMeshFactoryListener@2@@Z(ptr, ptr)  # void addFactoryListener(GuMeshFactory * this, GuMeshFactoryListener * param_1) [__thiscall]
+void ?addHeightField@GuMeshFactory@physx@@QEAAXPEAVHeightField@Gu@2@_N@Z(ptr, ptr, u8)  # void addHeightField(GuMeshFactory * this, HeightField * param_1, bool param_2) [__thiscall]
+void ?addPtr@PtrTable@Cm@physx@@QEAAXPEAX@Z(ptr, ptr)  # void addPtr(PtrTable * this, void * param_1) [__thiscall]
+void ?addTriangleMesh@GuMeshFactory@physx@@QEAAXPEAVTriangleMesh@Gu@2@_N@Z(ptr, ptr, u8)  # void addTriangleMesh(GuMeshFactory * this, TriangleMesh * param_1, bool param_2) [__thiscall]
+ptr ?allocate@Allocator@shdfnd@physx@@QEAAPEAX_KPEBDH@Z(ptr, i64, ptr, i32)  # void * allocate(Allocator * this, __uint64 param_1, char * param_2, int param_3) [__thiscall]
+void ?allocate@MaterialIndicesStruct@physx@@QEAAXG@Z(ptr, u16)  # void allocate(MaterialIndicesStruct * this, ushort param_1) [__thiscall]
+ptr ?allocate@TempAllocator@shdfnd@physx@@QEAAPEAX_KPEBDH@Z(ptr, i64, ptr, i32)  # void * allocate(TempAllocator * this, __uint64 param_1, char * param_2, int param_3) [__thiscall]
+ptr ?allocateMaterials@InternalTriangleMesh@physx@@QEAAPEAGXZ(ptr)  # ushort * allocateMaterials(InternalTriangleMesh * this) [__thiscall]
+ptr ?allocateTriangles@InternalTriangleMesh@physx@@QEAAPEAXI_N@Z(ptr, u32, u8)  # void * allocateTriangles(InternalTriangleMesh * this, uint param_1, bool param_2) [__thiscall]
+ptr ?allocateVertices@InternalTriangleMesh@physx@@QEAAPEAVPxVec3@2@I@Z(ptr, u32)  # PxVec3 * allocateVertices(InternalTriangleMesh * this, uint param_1) [__thiscall]
+i32 ?atomicAdd@shdfnd@physx@@YAHPECHH@Z(ptr, i32)  # int atomicAdd(int * param_1, int param_2)
+i32 ?atomicCompareExchange@shdfnd@physx@@YAHPECHHH@Z(ptr, i32, i32)  # int atomicCompareExchange(int * param_1, int param_2, int param_3)
+i32 ?atomicDecrement@shdfnd@physx@@YAHPECH@Z(ptr)  # int atomicDecrement(int * param_1)
+i32 ?atomicExchange@shdfnd@physx@@YAHPECHH@Z(ptr, i32)  # int atomicExchange(int * param_1, int param_2)
+i32 ?atomicFetchValue@shdfnd@physx@@YAHPECH@Z(ptr)  # int atomicFetchValue(int * param_1)
+i32 ?atomicIncrement@shdfnd@physx@@YAHPECH@Z(ptr)  # int atomicIncrement(int * param_1)
+i32 ?atomicMax@shdfnd@physx@@YAHPECHH@Z(ptr, i32)  # int atomicMax(int * param_1, int param_2)
+u8 ?checkOverlapOBB_heightFieldGeom@Gu@physx@@YA_NAEBVPxGeometry@2@AEBVPxTransform@2@AEBVBox@12@@Z(ptr, ptr, ptr)  # bool checkOverlapOBB_heightFieldGeom(PxGeometry * param_1, PxTransform * param_2, Box * param_3)
+u8 ?checkOverlapOBB_triangleGeom@Gu@physx@@YA_NAEBVPxGeometry@2@AEBVPxTransform@2@AEBVBox@12@@Z(ptr, ptr, ptr)  # bool checkOverlapOBB_triangleGeom(PxGeometry * param_1, PxTransform * param_2, Box * param_3)
+void ?clear@PtrTable@Cm@physx@@QEAAXXZ(ptr)  # void clear(PtrTable * this) [__thiscall]
+u8 ?clipShapeNormalToVertexVoronoi@HeightFieldUtil@Gu@physx@@QEBA_NAEAVPxVec3@3@III@Z(ptr, ptr, u32, u32, u32)  # bool clipShapeNormalToVertexVoronoi(HeightFieldUtil * this, PxVec3 * param_1, uint param_2, uint param_3, uint param_4) [__thiscall]
+sret ?closestPtPointTriangle@Gu@physx@@YA?AVPxVec3@2@AEBV32@000AEAM1@Z(sret, ptr, ptr, ptr, ptr, ptr, ptr)  # checked: class types by value, see the header; PxVec3 closestPtPointTriangle(PxVec3 * param_1, PxVec3 * param_2, PxVec3 * param_3, PxVec3 * param_4, float * param_5, float * param_6)
+void ?computeBounds@GeometryUnion@Gu@physx@@QEBAXAEAVPxBounds3@3@AEBVPxTransform@3@MPEIBV43@@Z(ptr, ptr, ptr, f32, ptr)  # void computeBounds(GeometryUnion * this, PxBounds3 * param_1, PxTransform * param_2, float param_3, PxBounds3 * param_4) [__thiscall]
+void ?computeBoundsAroundVertices@Gu@physx@@YAXAEAVPxBounds3@2@IPEIBVPxVec3@2@@Z(ptr, u32, ptr)  # void computeBoundsAroundVertices(PxBounds3 * param_1, uint param_2, PxVec3 * param_3)
+f32 ?computeBoundsWithCCDThreshold@GeometryUnion@Gu@physx@@QEBAMAEAVPxVec3@3@0AEBVPxTransform@3@PEIBVPxBounds3@3@@Z(ptr, ptr, ptr, ptr, ptr)  # float computeBoundsWithCCDThreshold(GeometryUnion * this, PxVec3 * param_1, PxVec3 * param_2, PxTransform * param_3, PxBounds3 * param_4) [__thiscall]
+void ?computeBoxAroundCapsule@Gu@physx@@YAXAEBVPxCapsuleGeometry@2@AEBVPxTransform@2@AEAVBox@12@@Z(ptr, ptr, ptr)  # void computeBoxAroundCapsule(PxCapsuleGeometry * param_1, PxTransform * param_2, Box * param_3)
+void ?computeBoxPoints@Box@Gu@physx@@QEBAXPEIAVPxVec3@3@@Z(ptr, ptr)  # void computeBoxPoints(Box * this, PxVec3 * param_1) [__thiscall]
+u32 ?computeCellCoordinates@HeightField@Gu@physx@@QEBAIMMAEAM0@Z(ptr, f32, f32, ptr, ptr)  # uint computeCellCoordinates(HeightField * this, float param_1, float param_2, float * param_3, float * param_4) [__thiscall]
+f32 ?computeExtreme@HeightField@Gu@physx@@QEBAMIIII@Z(ptr, u32, u32, u32, u32)  # float computeExtreme(HeightField * this, uint param_1, uint param_2, uint param_3, uint param_4) [__thiscall]
+void ?computeLocalBounds@HeightFieldUtil@Gu@physx@@QEBAXAEAVPxBounds3@3@@Z(ptr, ptr)  # void computeLocalBounds(HeightFieldUtil * this, PxBounds3 * param_1) [__thiscall]
+u16 ?computeMaxIndex@physx@@YAGPEBGI@Z(ptr, u32)  # ushort computeMaxIndex(ushort * param_1, uint param_2)
+u32 ?computeMaxIndex@physx@@YAIPEBII@Z(ptr, u32)  # uint computeMaxIndex(uint * param_1, uint param_2)
+void ?computeOBBAroundConvex@Gu@physx@@YAXAEAVBox@12@AEBVPxConvexMeshGeometry@2@PEBVPxConvexMesh@2@AEBVPxTransform@2@@Z(ptr, ptr, ptr, ptr)  # void computeOBBAroundConvex(Box * param_1, PxConvexMeshGeometry * param_2, PxConvexMesh * param_3, PxTransform * param_4)
+u8 ?computePenetration@PxGeometryQuery@physx@@SA_NAEAVPxVec3@2@AEAMAEBVPxGeometry@2@AEBVPxTransform@2@23@Z(ptr, ptr, ptr, ptr, ptr, ptr)  # bool computePenetration(PxVec3 * param_1, float * param_2, PxGeometry * param_3, PxTransform * param_4, PxGeometry * param_5, PxTransform * param_6)
+void ?computeVertexSpaceOBB@Gu@physx@@YAXAEAVBox@12@AEBV312@AEBVPxTransform@2@AEBVPxMeshScale@2@@Z(ptr, ptr, ptr, ptr)  # void computeVertexSpaceOBB(Box * param_1, Box * param_2, PxTransform * param_3, PxMeshScale * param_4)
+u8 ?connect@Socket@shdfnd@physx@@QEAA_NPEBDGI@Z(ptr, ptr, u16, u32)  # bool connect(Socket * this, char * param_1, ushort param_2, uint param_3) [__thiscall]
+u8 ?contactBoxHeightfield@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool contactBoxHeightfield(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?contactBoxMesh@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool contactBoxMesh(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?contactCapsuleHeightfield@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool contactCapsuleHeightfield(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?contactCapsuleMesh@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool contactCapsuleMesh(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?contactConvexHeightfield@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool contactConvexHeightfield(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?contactConvexMesh@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool contactConvexMesh(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?contactPolygonPolygonExt@Gu@physx@@YA_NIPEBVPxVec3@2@PEBEAEBVMatrix34@Cm@2@AEBVPxPlane@2@AEBVPxMat33@2@I01234AEBV32@22IIAEAVContactBuffer@12@_N5M@Z(u32, ptr, ptr, ptr, ptr, ptr, u32, ptr, ptr, ptr, ptr, ptr, ptr, ptr, ptr, u32, u32, ptr, u8, ptr, f32)  # bool contactPolygonPolygonExt(uint param_1, PxVec3 * param_2, uchar * param_3, Matrix34 * param_4, PxPlane * param_5, PxMat33 * param_6, uint param_7, PxVec3 * param_8, uchar * param_9, Matrix34 * param_10, PxPlane * param_11, PxMat33 * param_12, PxVec3 * param_13, Matrix34 * param_14, Matrix34 * param_15, uint param_16, uint param_17, ContactBuffer * param_18, bool param_19, PxVec3 * param_20, float param_21)
+u8 ?contactSphereHeightField@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool contactSphereHeightField(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?contactSphereMesh@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool contactSphereMesh(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+sret ?convertToPxMat44@Debug@Gu@physx@@SA?AVPxMat44@3@AEBVPxTransform@3@@Z(sret, ptr)  # checked: class types by value, see the header; PxMat44 convertToPxMat44(PxTransform * param_1)
+ptr ?createConvexMesh@GuMeshFactory@physx@@QEAAPEAVPxConvexMesh@2@AEAVPxInputStream@2@@Z(ptr, ptr)  # PxConvexMesh * createConvexMesh(GuMeshFactory * this, PxInputStream * param_1) [__thiscall]
+ptr ?createHeightField@GuMeshFactory@physx@@QEAAPEAVPxHeightField@2@AEAVPxInputStream@2@@Z(ptr, ptr)  # PxHeightField * createHeightField(GuMeshFactory * this, PxInputStream * param_1) [__thiscall]
+ptr ?createHeightField@GuMeshFactory@physx@@QEAAPEAVPxHeightField@2@AEBVPxHeightFieldDesc@2@@Z(ptr, ptr)  # PxHeightField * createHeightField(GuMeshFactory * this, PxHeightFieldDesc * param_1) [__thiscall]
+ptr ?createObject@ConvexMesh@Gu@physx@@SAPEAV123@AEAPEAEAEAVPxDeserializationContext@3@@Z(ptr, ptr)  # ConvexMesh * createObject(uchar * * param_1, PxDeserializationContext * param_2)
+ptr ?createObject@HeightField@Gu@physx@@SAPEAV123@AEAPEAEAEAVPxDeserializationContext@3@@Z(ptr, ptr)  # HeightField * createObject(uchar * * param_1, PxDeserializationContext * param_2)
+ptr ?createObject@TriangleMesh@Gu@physx@@SAPEAV123@AEAPEAEAEAVPxDeserializationContext@3@@Z(ptr, ptr)  # TriangleMesh * createObject(uchar * * param_1, PxDeserializationContext * param_2)
+ptr ?createTriangleMesh@GuMeshFactory@physx@@QEAAPEAVPxTriangleMesh@2@AEAVPxInputStream@2@@Z(ptr, ptr)  # PxTriangleMesh * createTriangleMesh(GuMeshFactory * this, PxInputStream * param_1) [__thiscall]
+void ?deallocate@Allocator@shdfnd@physx@@QEAAXPEAX@Z(ptr, ptr)  # void deallocate(Allocator * this, void * param_1) [__thiscall]
+void ?deallocate@TempAllocator@shdfnd@physx@@QEAAXPEAX@Z(ptr, ptr)  # void deallocate(TempAllocator * this, void * param_1) [__thiscall]
+void ?debugVisualize@TriangleMesh@Gu@physx@@UEBAXAEAVRenderOutput@Cm@3@AEBVMatrix34@53@AEBVPxMeshScale@3@AEBVPxBounds3@3@_KMI@Z(ptr, ptr, ptr, ptr, ptr, i64, f32, u32)  # void debugVisualize(TriangleMesh * this, RenderOutput * param_1, Matrix34 * param_2, PxMeshScale * param_3, PxBounds3 * param_4, __uint64 param_5, float param_6, uint param_7) [__thiscall]
+void ?decRefCount@Foundation@shdfnd@physx@@SAXXZ()  # void decRefCount(void)
+void ?destroyInstance@Foundation@shdfnd@physx@@SAXXZ()  # void destroyInstance(void)
+void ?disconnect@Socket@shdfnd@physx@@QEAAXXZ(ptr)  # void disconnect(Socket * this) [__thiscall]
+f32 ?distancePointSegmentSquared@Gu@physx@@YAMAEBVPxVec3@2@00PEAM@Z(ptr, ptr, ptr, ptr)  # float distancePointSegmentSquared(PxVec3 * param_1, PxVec3 * param_2, PxVec3 * param_3, float * param_4)
+f32 ?distanceSegmentBoxSquared@Gu@physx@@YAMAEBVPxVec3@2@000AEBVPxMat33@2@PEAMPEAV32@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # float distanceSegmentBoxSquared(PxVec3 * param_1, PxVec3 * param_2, PxVec3 * param_3, PxVec3 * param_4, PxMat33 * param_5, float * param_6, PxVec3 * param_7)
+f32 ?distanceSegmentSegmentSquared2@Gu@physx@@YAMAEBVSegment@12@0PEAM1@Z(ptr, ptr, ptr, ptr)  # float distanceSegmentSegmentSquared2(Segment * param_1, Segment * param_2, float * param_3, float * param_4)
+f32 ?distanceSegmentSegmentSquaredOLD@Gu@physx@@YAMAEBVPxVec3@2@000PEAM1@Z(ptr, ptr, ptr, ptr, ptr, ptr)  # float distanceSegmentSegmentSquaredOLD(PxVec3 * param_1, PxVec3 * param_2, PxVec3 * param_3, PxVec3 * param_4, float * param_5, float * param_6)
+void ?error@Foundation@shdfnd@physx@@QEAAXW4Enum@PxErrorCode@3@PEBDH1ZZ(ptr, i32, ptr, i32, ptr, ...)  # void error(Foundation * this, Enum param_1, char * param_2, int param_3, char * param_4, ...) [__thiscall]
+void ?errorImpl@Foundation@shdfnd@physx@@QEAAXW4Enum@PxErrorCode@3@PEBDH1PEAD@Z(ptr, i32, ptr, i32, ptr, ptr)  # void errorImpl(Foundation * this, Enum param_1, char * param_2, int param_3, char * param_4, char * param_5) [__thiscall]
+void ?exportExtraData@ConvexMesh@Gu@physx@@UEAAXAEAVPxSerializationContext@3@@Z(ptr, ptr)  # void exportExtraData(ConvexMesh * this, PxSerializationContext * param_1) [__thiscall]
+void ?exportExtraData@PtrTable@Cm@physx@@QEAAXAEAVPxSerializationContext@3@@Z(ptr, ptr)  # void exportExtraData(PtrTable * this, PxSerializationContext * param_1) [__thiscall]
+void ?exportExtraData@TriangleMesh@Gu@physx@@UEAAXAEAVPxSerializationContext@3@@Z(ptr, ptr)  # void exportExtraData(TriangleMesh * this, PxSerializationContext * param_1) [__thiscall]
+u32 ?find@PtrTable@Cm@physx@@QEBAIPEBX@Z(ptr, ptr)  # uint find(PtrTable * this, void * param_1) [__thiscall]
+u32 ?findClosestPointsOnCell@HeightFieldUtil@Gu@physx@@QEBAIIIVPxVec3@3@PEIAV43@PEIAI_N33@Z(ptr, u32, u32, ptr, ptr, ptr, u8, u8, u8)  # checked: class types by value, see the header; uint findClosestPointsOnCell(HeightFieldUtil * this, uint param_1, uint param_2, PxVec3 param_3, PxVec3 * param_4, uint * param_5, bool param_6, bool param_7, bool param_8) [__thiscall]
+u32 ?findOverlapHeightField@PxMeshQuery@physx@@SAIAEBVPxGeometry@2@AEBVPxTransform@2@AEBVPxHeightFieldGeometry@2@1PEAIIIAEA_N@Z(ptr, ptr, ptr, ptr, ptr, u32, u32, ptr)  # uint findOverlapHeightField(PxGeometry * param_1, PxTransform * param_2, PxHeightFieldGeometry * param_3, PxTransform * param_4, uint * param_5, uint param_6, uint param_7, bool * param_8)
+u32 ?findOverlapTriangleMesh@PxMeshQuery@physx@@SAIAEBVPxGeometry@2@AEBVPxTransform@2@AEBVPxTriangleMeshGeometry@2@1PEAIIIAEA_N@Z(ptr, ptr, ptr, ptr, ptr, u32, u32, ptr)  # uint findOverlapTriangleMesh(PxGeometry * param_1, PxTransform * param_2, PxTriangleMeshGeometry * param_3, PxTransform * param_4, uint * param_5, uint param_6, uint param_7, bool * param_8)
+sret ?findRotationMatrixFromZ@Gu@physx@@YA?AVPxMat33@2@AEBVPxVec3@2@@Z(sret, ptr)  # checked: class types by value, see the header; PxMat33 findRotationMatrixFromZ(PxVec3 * param_1)
+u32 ?findUniqueConvexEdges@Gu@physx@@YAIIPEIAUConvexEdge@12@IPEIBUHullPolygonData@12@PEIBE@Z(u32, ptr, u32, ptr, ptr)  # uint findUniqueConvexEdges(uint param_1, ConvexEdge * param_2, uint param_3, HullPolygonData * param_4, uchar * param_5)
+ptr ?flush@SListImpl@shdfnd@physx@@QEAAPEAVSListEntry@23@XZ(ptr)  # SListEntry * flush(SListImpl * this) [__thiscall]
+u8 ?flush@Socket@shdfnd@physx@@QEAA_NXZ(ptr)  # bool flush(Socket * this) [__thiscall]
+ptr ?getAllocator@shdfnd@physx@@YAAEAVPxAllocatorCallback@2@XZ()  # PxAllocatorCallback * getAllocator(void)
+void ?getBinaryMetaData@ConvexMesh@Gu@physx@@SAXAEAVPxOutputStream@3@@Z(ptr)  # void getBinaryMetaData(PxOutputStream * param_1)
+void ?getBinaryMetaData@GeometryUnion@Gu@physx@@SAXAEAVPxOutputStream@3@@Z(ptr)  # void getBinaryMetaData(PxOutputStream * param_1)
+void ?getBinaryMetaData@HeightField@Gu@physx@@SAXAEAVPxOutputStream@3@@Z(ptr)  # void getBinaryMetaData(PxOutputStream * param_1)
+void ?getBinaryMetaData@MaterialIndicesStruct@physx@@SAXAEAVPxOutputStream@2@@Z(ptr)  # void getBinaryMetaData(PxOutputStream * param_1)
+void ?getBinaryMetaData@TriangleMesh@Gu@physx@@SAXAEAVPxOutputStream@3@@Z(ptr)  # void getBinaryMetaData(PxOutputStream * param_1)
+ptr ?getBootCounterFrequency@Time@shdfnd@physx@@SAAEBUCounterFrequencyToTensOfNanos@23@XZ()  # CounterFrequencyToTensOfNanos * getBootCounterFrequency(void)
+ptr ?getBoxEdges@Gu@physx@@YAPEBEXZ()  # uchar * getBoxEdges(void)
+ptr ?getConcreteTypeName@PxConvexMesh@physx@@UEBAPEBDXZ(ptr)  # char * getConcreteTypeName(PxConvexMesh * this) [__thiscall]
+ptr ?getConcreteTypeName@PxHeightField@physx@@UEBAPEBDXZ(ptr)  # char * getConcreteTypeName(PxHeightField * this) [__thiscall]
+ptr ?getConcreteTypeName@PxTriangleMesh@physx@@UEBAPEBDXZ(ptr)  # char * getConcreteTypeName(PxTriangleMesh * this) [__thiscall]
+u8 ?getConvexData@Gu@physx@@YA_NAEBVGeometryUnion@12@AEAVFastVertex2ShapeScaling@Cm@2@AEAVPxBounds3@2@AEAUPolygonalData@12@@Z(ptr, ptr, ptr, ptr)  # bool getConvexData(GeometryUnion * param_1, FastVertex2ShapeScaling * param_2, PxBounds3 * param_3, PolygonalData * param_4)
+u32 ?getConvexMeshes@GuMeshFactory@physx@@QEBAIPEAPEAVPxConvexMesh@2@II@Z(ptr, ptr, u32, u32)  # uint getConvexMeshes(GuMeshFactory * this, PxConvexMesh * * param_1, uint param_2, uint param_3) [__thiscall]
+sret ?getCounterFrequency@Time@shdfnd@physx@@SA?AUCounterFrequencyToTensOfNanos@23@XZ(sret)  # checked: class types by value, see the header; CounterFrequencyToTensOfNanos getCounterFrequency(void)
+i64 ?getCurrentCounterValue@Time@shdfnd@physx@@SA_KXZ()  # __uint64 getCurrentCounterValue(void)
+u32 ?getDefaultStackSize@ThreadImpl@shdfnd@physx@@SAIXZ()  # uint getDefaultStackSize(void)
+void ?getEdge@HeightFieldUtil@Gu@physx@@QEBAXIIIIAEAVPxVec3@3@0@Z(ptr, u32, u32, u32, u32, ptr, ptr)  # void getEdge(HeightFieldUtil * this, uint param_1, uint param_2, uint param_3, uint param_4, PxVec3 * param_5, PxVec3 * param_6) [__thiscall]
+u32 ?getEdgeFaceIndex@HeightFieldUtil@Gu@physx@@QEBAII@Z(ptr, u32)  # uint getEdgeFaceIndex(HeightFieldUtil * this, uint param_1) [__thiscall]
+f64 ?getElapsedSeconds@Time@shdfnd@physx@@QEAANXZ(ptr)  # double getElapsedSeconds(Time * this) [__thiscall]
+u32 ?getFaceIndexAtShapePointNoTest2@HeightFieldUtil@Gu@physx@@QEBAIIMM@Z(ptr, u32, f32, f32)  # uint getFaceIndexAtShapePointNoTest2(HeightFieldUtil * this, uint param_1, float param_2, float param_3) [__thiscall]
+u32 ?getHeightFields@GuMeshFactory@physx@@QEBAIPEAPEAVPxHeightField@2@II@Z(ptr, ptr, u32, u32)  # uint getHeightFields(GuMeshFactory * this, PxHeightField * * param_1, uint param_2, uint param_3) [__thiscall]
+i64 ?getId@ThreadImpl@shdfnd@physx@@SA_KXZ()  # __uint64 getId(void)
+ptr ?getIndexBuffer@ConvexMesh@Gu@physx@@UEBAPEBEXZ(ptr)  # uchar * getIndexBuffer(ConvexMesh * this) [__thiscall]
+ptr ?getInstance@Foundation@shdfnd@physx@@SAAEAV123@XZ()  # Foundation * getInstance(void)
+sret ?getLocalBounds@ConvexMesh@Gu@physx@@UEBA?AVPxBounds3@3@XZ(ptr, sret)  # checked: class types by value, see the header; PxBounds3 getLocalBounds(ConvexMesh * this) [__thiscall]
+sret ?getLocalBounds@TriangleMesh@Gu@physx@@UEBA?AVPxBounds3@3@XZ(ptr, sret)  # checked: class types by value, see the header; PxBounds3 getLocalBounds(TriangleMesh * this) [__thiscall]
+void ?getMassInformation@ConvexMesh@Gu@physx@@UEBAXAEAMAEAVPxMat33@3@AEAVPxVec3@3@@Z(ptr, ptr, ptr, ptr)  # void getMassInformation(ConvexMesh * this, float * param_1, PxMat33 * param_2, PxVec3 * param_3) [__thiscall]
+u32 ?getNbConvexMeshes@GuMeshFactory@physx@@QEBAIXZ(ptr)  # uint getNbConvexMeshes(GuMeshFactory * this) [__thiscall]
+u32 ?getNbHeightFields@GuMeshFactory@physx@@QEBAIXZ(ptr)  # uint getNbHeightFields(GuMeshFactory * this) [__thiscall]
+u32 ?getNbPolygons@ConvexMesh@Gu@physx@@UEBAIXZ(ptr)  # uint getNbPolygons(ConvexMesh * this) [__thiscall]
+u32 ?getNbTriangleMeshes@GuMeshFactory@physx@@QEBAIXZ(ptr)  # uint getNbTriangleMeshes(GuMeshFactory * this) [__thiscall]
+u32 ?getNbTriangles@TriangleMesh@Gu@physx@@UEBAIXZ(ptr)  # uint getNbTriangles(TriangleMesh * this) [__thiscall]
+u32 ?getNbVertices@ConvexMesh@Gu@physx@@UEBAIXZ(ptr)  # uint getNbVertices(ConvexMesh * this) [__thiscall]
+u32 ?getNbVertices@TriangleMesh@Gu@physx@@UEBAIXZ(ptr)  # uint getNbVertices(TriangleMesh * this) [__thiscall]
+u8 ?getPolygonData@ConvexMesh@Gu@physx@@UEBA_NIAEAUPxHullPolygon@3@@Z(ptr, u32, ptr)  # bool getPolygonData(ConvexMesh * this, uint param_1, PxHullPolygon * param_2) [__thiscall]
+void ?getPolygonalData@PolygonalBox@Gu@physx@@QEBAXPEIAUPolygonalData@23@@Z(ptr, ptr)  # void getPolygonalData(PolygonalBox * this, PolygonalData * param_1) [__thiscall]
+void ?getPolygonalData_Convex@Gu@physx@@YAXPEIAUPolygonalData@12@PEIBUConvexHullData@12@AEBVFastVertex2ShapeScaling@Cm@2@@Z(ptr, ptr, ptr)  # void getPolygonalData_Convex(PolygonalData * param_1, ConvexHullData * param_2, FastVertex2ShapeScaling * param_3)
+sret ?getProfileNames@CmEventNameProvider@Cm@physx@@UEBA?AUPxProfileNames@3@XZ(ptr, sret)  # checked: class types by value, see the header; PxProfileNames getProfileNames(CmEventNameProvider * this) [__thiscall]
+u32 ?getReferenceCount@ConvexMesh@Gu@physx@@UEBAIXZ(ptr)  # uint getReferenceCount(ConvexMesh * this) [__thiscall]
+u32 ?getReferenceCount@TriangleMesh@Gu@physx@@UEBAIXZ(ptr)  # uint getReferenceCount(TriangleMesh * this) [__thiscall]
+void ?getScaledConvex@Gu@physx@@YAXAEAPEAVPxVec3@2@AEAPEAEPEAV32@PEAE_NPEBV32@PEBEIAEBVFastVertex2ShapeScaling@Cm@2@@Z(ptr, ptr, ptr, ptr, u8, ptr, ptr, u32, ptr)  # void getScaledConvex(PxVec3 * * param_1, uchar * * param_2, PxVec3 * param_3, uchar * param_4, bool param_5, PxVec3 * param_6, uchar * param_7, uint param_8, FastVertex2ShapeScaling * param_9)
+ptr ?getSize@MutexImpl@shdfnd@physx@@SAAEBIXZ()  # uint * getSize(void)
+ptr ?getSize@SListImpl@shdfnd@physx@@SAAEBIXZ()  # uint * getSize(void)
+ptr ?getSize@SyncImpl@shdfnd@physx@@SAAEBIXZ()  # uint * getSize(void)
+ptr ?getSize@ThreadImpl@shdfnd@physx@@SAAEBIXZ()  # uint * getSize(void)
+u32 ?getTriangle@HeightFieldUtil@Gu@physx@@QEBAIAEBVPxTransform@3@AEAVPxTriangle@3@PEAI2I_N3@Z(ptr, ptr, ptr, ptr, ptr, u32, u8, u8)  # uint getTriangle(HeightFieldUtil * this, PxTransform * param_1, PxTriangle * param_2, uint * param_3, uint * param_4, uint param_5, bool param_6, bool param_7) [__thiscall]
+void ?getTriangle@PxMeshQuery@physx@@SAXAEBVPxHeightFieldGeometry@2@AEBVPxTransform@2@IAEAVPxTriangle@2@PEAI3@Z(ptr, ptr, u32, ptr, ptr, ptr)  # void getTriangle(PxHeightFieldGeometry * param_1, PxTransform * param_2, uint param_3, PxTriangle * param_4, uint * param_5, uint * param_6)
+void ?getTriangle@PxMeshQuery@physx@@SAXAEBVPxTriangleMeshGeometry@2@AEBVPxTransform@2@IAEAVPxTriangle@2@PEAI3@Z(ptr, ptr, u32, ptr, ptr, ptr)  # void getTriangle(PxTriangleMeshGeometry * param_1, PxTransform * param_2, uint param_3, PxTriangle * param_4, uint * param_5, uint * param_6)
+u16 ?getTriangleMaterialIndex@TriangleMesh@Gu@physx@@UEBAGI@Z(ptr, u32)  # ushort getTriangleMaterialIndex(TriangleMesh * this, uint param_1) [__thiscall]
+sret ?getTriangleMeshFlags@TriangleMesh@Gu@physx@@UEBA?AV?$PxFlags@W4Enum@PxTriangleMeshFlag@physx@@E@3@XZ(ptr, sret)  # checked: class types by value, see the header; PxFlags<physx::PxTriangleMeshFlag::Enum,unsigned_char> getTriangleMeshFlags(TriangleMesh * this) [__thiscall]
+u32 ?getTriangleMeshes@GuMeshFactory@physx@@QEBAIPEAPEAVPxTriangleMesh@2@II@Z(ptr, ptr, u32, u32)  # uint getTriangleMeshes(GuMeshFactory * this, PxTriangleMesh * * param_1, uint param_2, uint param_3) [__thiscall]
+ptr ?getTriangles@TriangleMesh@Gu@physx@@UEBAPEBXXZ(ptr)  # void * getTriangles(TriangleMesh * this) [__thiscall]
+ptr ?getTrianglesRemap@TriangleMesh@Gu@physx@@UEBAPEBIXZ(ptr)  # uint * getTrianglesRemap(TriangleMesh * this) [__thiscall]
+u32 ?getVertexEdgeIndices@physx@@YAIAEBVHeightField@Gu@1@IIIQEAUEdgeData@1@@Z(ptr, u32, u32, u32, ptr)  # uint getVertexEdgeIndices(HeightField * param_1, uint param_2, uint param_3, uint param_4, EdgeData * param_5)
+u32 ?getVertexFaceIndex@HeightFieldUtil@Gu@physx@@QEBAIIII@Z(ptr, u32, u32, u32)  # uint getVertexFaceIndex(HeightFieldUtil * this, uint param_1, uint param_2, uint param_3) [__thiscall]
+sret ?getVertexNormal@HeightFieldUtil@Gu@physx@@QEBA?AVPxVec3@3@III@Z(ptr, sret, u32, u32, u32)  # checked: class types by value, see the header; PxVec3 getVertexNormal(HeightFieldUtil * this, uint param_1, uint param_2, uint param_3) [__thiscall]
+ptr ?getVertices@ConvexMesh@Gu@physx@@UEBAPEBVPxVec3@3@XZ(ptr)  # PxVec3 * getVertices(ConvexMesh * this) [__thiscall]
+ptr ?getVertices@TriangleMesh@Gu@physx@@UEBAPEBVPxVec3@3@XZ(ptr)  # PxVec3 * getVertices(TriangleMesh * this) [__thiscall]
+sret ?getWorldBounds@PxGeometryQuery@physx@@SA?AVPxBounds3@2@AEBVPxGeometry@2@AEBVPxTransform@2@M@Z(sret, ptr, ptr, f32)  # checked: class types by value, see the header; PxBounds3 getWorldBounds(PxGeometry * param_1, PxTransform * param_2, float param_3)
+void ?importExtraData@PtrTable@Cm@physx@@QEAAXAEAVPxDeserializationContext@3@@Z(ptr, ptr)  # void importExtraData(PtrTable * this, PxDeserializationContext * param_1) [__thiscall]
+void ?incRefCount@Foundation@shdfnd@physx@@SAXXZ()  # void incRefCount(void)
+u8 ?intersectOBBOBB@Gu@physx@@YA_NAEBVPxVec3@2@0AEBVPxMat33@2@001_N@Z(ptr, ptr, ptr, ptr, ptr, ptr, u8)  # bool intersectOBBOBB(PxVec3 * param_1, PxVec3 * param_2, PxMat33 * param_3, PxVec3 * param_4, PxVec3 * param_5, PxMat33 * param_6, bool param_7)
+u8 ?intersectRayAABB2@Gu@physx@@YA_NAEBVPxVec3@2@000MAEAM1@Z(ptr, ptr, ptr, ptr, f32, ptr, ptr)  # bool intersectRayAABB2(PxVec3 * param_1, PxVec3 * param_2, PxVec3 * param_3, PxVec3 * param_4, float param_5, float * param_6, float * param_7)
+i32 ?intersectRayAABB@Gu@physx@@YAHAEBVPxVec3@2@000AEAM1@Z(ptr, ptr, ptr, ptr, ptr, ptr)  # int intersectRayAABB(PxVec3 * param_1, PxVec3 * param_2, PxVec3 * param_3, PxVec3 * param_4, float * param_5, float * param_6)
+i32 ?intersectTriangleBox@Gu@physx@@YAHAEBVPxVec3@2@0000@Z(ptr, ptr, ptr, ptr, ptr)  # int intersectTriangleBox(PxVec3 * param_1, PxVec3 * param_2, PxVec3 * param_3, PxVec3 * param_4, PxVec3 * param_5)
+u8 ?isConnected@Socket@shdfnd@physx@@QEBA_NXZ(ptr)  # bool isConnected(Socket * this) [__thiscall]
+u8 ?isKindOf@PxConvexMesh@physx@@MEBA_NPEBD@Z(ptr, ptr)  # bool isKindOf(PxConvexMesh * this, char * param_1) [__thiscall]
+u8 ?isKindOf@PxHeightField@physx@@MEBA_NPEBD@Z(ptr, ptr)  # bool isKindOf(PxHeightField * this, char * param_1) [__thiscall]
+u8 ?isKindOf@PxTriangleMesh@physx@@MEBA_NPEBD@Z(ptr, ptr)  # bool isKindOf(PxTriangleMesh * this, char * param_1) [__thiscall]
+u8 ?isShapePointOnHeightField@HeightFieldUtil@Gu@physx@@QEBA_NMM@Z(ptr, f32, f32)  # bool isShapePointOnHeightField(HeightFieldUtil * this, float param_1, float param_2) [__thiscall]
+u8 ?loadFromDesc@HeightField@Gu@physx@@QEAA_NAEBVPxHeightFieldDesc@3@_N@Z(ptr, ptr, u8)  # bool loadFromDesc(HeightField * this, PxHeightFieldDesc * param_1, bool param_2) [__thiscall]
+void ?lock@MutexImpl@shdfnd@physx@@QEAAXXZ(ptr)  # void lock(MutexImpl * this) [__thiscall]
+void ?lockReader@ReadWriteLock@shdfnd@physx@@QEAAXXZ(ptr)  # void lockReader(ReadWriteLock * this) [__thiscall]
+void ?lockWriter@ReadWriteLock@shdfnd@physx@@QEAAXXZ(ptr)  # void lockWriter(ReadWriteLock * this) [__thiscall]
+void ?onRefCountZero@ConvexMesh@Gu@physx@@UEAAXXZ(ptr)  # void onRefCountZero(ConvexMesh * this) [__thiscall]
+void ?onRefCountZero@TriangleMesh@Gu@physx@@UEAAXXZ(ptr)  # void onRefCountZero(TriangleMesh * this) [__thiscall]
+ptr ?outputCapsule@RenderOutput@Cm@physx@@QEAAAEAV123@MMAEBVMatrix34@23@@Z(ptr, f32, f32, ptr)  # RenderOutput * outputCapsule(RenderOutput * this, float param_1, float param_2, Matrix34 * param_3) [__thiscall]
+u8 ?overlap@PxGeometryQuery@physx@@SA_NAEBVPxGeometry@2@AEBVPxTransform@2@01@Z(ptr, ptr, ptr, ptr)  # bool overlap(PxGeometry * param_1, PxTransform * param_2, PxGeometry * param_3, PxTransform * param_4)
+u8 ?overlapAABBTriangles@HeightFieldUtil@Gu@physx@@QEBA_NAEBVPxTransform@3@AEBVPxBounds3@3@IPEAV?$EntityReport@I@23@@Z(ptr, ptr, ptr, u32, ptr)  # bool overlapAABBTriangles(HeightFieldUtil * this, PxTransform * param_1, PxBounds3 * param_2, uint param_3, EntityReport<unsigned_int> * param_4) [__thiscall]
+u8 ?pcmContactBoxBox@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactBoxBox(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactBoxConvex@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactBoxConvex(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactBoxHeightField@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactBoxHeightField(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactBoxMesh@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactBoxMesh(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactCapsuleBox@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactCapsuleBox(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactCapsuleConvex@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactCapsuleConvex(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactCapsuleHeightField@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactCapsuleHeightField(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactCapsuleMesh@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactCapsuleMesh(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactConvexConvex@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactConvexConvex(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactConvexHeightField@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactConvexHeightField(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactConvexMesh@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactConvexMesh(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactSphereConvex@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactSphereConvex(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactSphereHeightField@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactSphereHeightField(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+u8 ?pcmContactSphereMesh@Gu@physx@@YA_NAEBVGeometryUnion@12@0AEBVPxTransform@2@1AEBMAEAUCache@12@AEAVContactBuffer@12@@Z(ptr, ptr, ptr, ptr, ptr, ptr, ptr)  # bool pcmContactSphereMesh(GeometryUnion * param_1, GeometryUnion * param_2, PxTransform * param_3, PxTransform * param_4, float * param_5, Cache * param_6, ContactBuffer * param_7)
+f32 ?pointDistance@PxGeometryQuery@physx@@SAMAEBVPxVec3@2@AEBVPxGeometry@2@AEBVPxTransform@2@PEAV32@@Z(ptr, ptr, ptr, ptr)  # float pointDistance(PxVec3 * param_1, PxGeometry * param_2, PxTransform * param_3, PxVec3 * param_4)
+ptr ?pop@SListImpl@shdfnd@physx@@QEAAPEAVSListEntry@23@XZ(ptr)  # SListEntry * pop(SListImpl * this) [__thiscall]
+void ?push@SListImpl@shdfnd@physx@@QEAAXPEAVSListEntry@23@@Z(ptr, ptr)  # void push(SListImpl * this, SListEntry * param_1) [__thiscall]
+void ?quit@ThreadImpl@shdfnd@physx@@QEAAXXZ(ptr)  # void quit(ThreadImpl * this) [__thiscall]
+u8 ?quitIsSignalled@ThreadImpl@shdfnd@physx@@QEAA_NXZ(ptr)  # bool quitIsSignalled(ThreadImpl * this) [__thiscall]
+u32 ?raycast@PxGeometryQuery@physx@@SAIAEBVPxVec3@2@0AEBVPxGeometry@2@AEBVPxTransform@2@MV?$PxFlags@W4Enum@PxHitFlag@physx@@G@2@IPEIAUPxRaycastHit@2@_N@Z(ptr, ptr, ptr, ptr, f32, ptr, u32, ptr, u8)  # checked: class types by value, see the header; uint raycast(PxVec3 * param_1, PxVec3 * param_2, PxGeometry * param_3, PxTransform * param_4, float param_5, PxFlags<physx::PxHitFlag::Enum,unsigned_short> param_6, uint param_7, PxRaycastHit * param_8, bool param_9)
+u32 ?raycast_box@Gu@physx@@YAIAEBVPxGeometry@2@AEBVPxTransform@2@AEBVPxVec3@2@2MV?$PxFlags@W4Enum@PxHitFlag@physx@@G@2@IPEIAUPxRaycastHit@2@_NP6A_NAEAU72@PEAX@Z7@Z(ptr, ptr, ptr, ptr, f32, ptr, u32, ptr, u8, ptr, ptr)  # checked: class types by value, see the header; uint raycast_box(PxGeometry * param_1, PxTransform * param_2, PxVec3 * param_3, PxVec3 * param_4, float param_5, PxFlags<physx::PxHitFlag::Enum,unsigned_short> param_6, uint param_7, PxRaycastHit * param_8, bool param_9, _func_bool_PxRaycastHit_ptr_void_ptr * param_10, void * param_11)
+u32 ?raycast_capsule@Gu@physx@@YAIAEBVPxGeometry@2@AEBVPxTransform@2@AEBVPxVec3@2@2MV?$PxFlags@W4Enum@PxHitFlag@physx@@G@2@IPEIAUPxRaycastHit@2@_NP6A_NAEAU72@PEAX@Z7@Z(ptr, ptr, ptr, ptr, f32, ptr, u32, ptr, u8, ptr, ptr)  # checked: class types by value, see the header; uint raycast_capsule(PxGeometry * param_1, PxTransform * param_2, PxVec3 * param_3, PxVec3 * param_4, float param_5, PxFlags<physx::PxHitFlag::Enum,unsigned_short> param_6, uint param_7, PxRaycastHit * param_8, bool param_9, _func_bool_PxRaycastHit_ptr_void_ptr * param_10, void * param_11)
+u32 ?read@Socket@shdfnd@physx@@QEAAIPEAEI@Z(ptr, ptr, u32)  # uint read(Socket * this, uchar * param_1, uint param_2) [__thiscall]
+i32 ?registerErrorCallback@ErrorHandler@shdfnd@physx@@QEAAHAEAVPxErrorCallback@3@@Z(ptr, ptr)  # int registerErrorCallback(ErrorHandler * this, PxErrorCallback * param_1) [__thiscall]
+void ?registerHeightFields@Gu@physx@@YAXXZ()  # void registerHeightFields(void)
+void ?release@ConvexMesh@Gu@physx@@UEAAXXZ(ptr)  # void release(ConvexMesh * this) [__thiscall]
+void ?release@GuMeshFactory@physx@@QEAAXXZ(ptr)  # void release(GuMeshFactory * this) [__thiscall]
+void ?release@InternalTriangleMesh@physx@@QEAAXXZ(ptr)  # void release(InternalTriangleMesh * this) [__thiscall]
+void ?release@TriangleMesh@Gu@physx@@UEAAXXZ(ptr)  # void release(TriangleMesh * this) [__thiscall]
+void ?releaseMemory@HeightField@Gu@physx@@QEAAX_N@Z(ptr, u8)  # void releaseMemory(HeightField * this, bool param_1) [__thiscall]
+void ?remove@PtrTable@Cm@physx@@QEAAXI@Z(ptr, u32)  # void remove(PtrTable * this, uint param_1) [__thiscall]
+void ?reportError@ErrorHandler@shdfnd@physx@@QEAAXW4Enum@PxErrorCode@3@PEBD1H@Z(ptr, i32, ptr, ptr, i32)  # void reportError(ErrorHandler * this, Enum param_1, char * param_2, char * param_3, int param_4) [__thiscall]
+void ?reset@SyncImpl@shdfnd@physx@@QEAAXXZ(ptr)  # void reset(SyncImpl * this) [__thiscall]
+u8 ?save@RTree@Gu@physx@@QEBA_NAEAVPxOutputStream@3@@Z(ptr, ptr)  # bool save(RTree * this, PxOutputStream * param_1) [__thiscall]
+void ?set@GeometryUnion@Gu@physx@@QEAAXAEBVPxGeometry@3@@Z(ptr, ptr)  # void set(GeometryUnion * this, PxGeometry * param_1) [__thiscall]
+void ?set@SyncImpl@shdfnd@physx@@QEAAXXZ(ptr)  # void set(SyncImpl * this) [__thiscall]
+u32 ?setAffinityMask@ThreadImpl@shdfnd@physx@@QEAAII@Z(ptr, u32)  # uint setAffinityMask(ThreadImpl * this, uint param_1) [__thiscall]
+void ?setBlocking@Socket@shdfnd@physx@@QEAAX_N@Z(ptr, u8)  # void setBlocking(Socket * this, bool param_1) [__thiscall]
+void ?setName@ThreadImpl@shdfnd@physx@@QEAAXPEBD@Z(ptr, ptr)  # void setName(ThreadImpl * this, char * param_1) [__thiscall]
+void ?setupMeshInterface@InternalTriangleMesh@physx@@QEAAXXZ(ptr)  # void setupMeshInterface(InternalTriangleMesh * this) [__thiscall]
+void ?signalQuit@ThreadImpl@shdfnd@physx@@QEAAXXZ(ptr)  # void signalQuit(ThreadImpl * this) [__thiscall]
+void ?sleep@ThreadImpl@shdfnd@physx@@SAXI@Z(u32)  # void sleep(uint param_1)
+sret ?slerp@shdfnd@physx@@YA?AVPxQuat@2@MAEBV32@0@Z(sret, f32, ptr, ptr)  # checked: class types by value, see the header; PxQuat slerp(float param_1, PxQuat * param_2, PxQuat * param_3)
+void ?start@ThreadImpl@shdfnd@physx@@QEAAXIPEAVRunnable@23@@Z(ptr, u32, ptr)  # void start(ThreadImpl * this, uint param_1, Runnable * param_2) [__thiscall]
+void ?storeIndices@physx@@YAXIIPEBIAEAVPxOutputStream@1@_N@Z(u32, u32, ptr, ptr, u8)  # void storeIndices(uint param_1, uint param_2, uint * param_3, PxOutputStream * param_4, bool param_5)
+u8 ?sweep@PxGeometryQuery@physx@@SA_NAEBVPxVec3@2@MAEBVPxGeometry@2@AEBVPxTransform@2@12AEAUPxSweepHit@2@V?$PxFlags@W4Enum@PxHitFlag@physx@@G@2@M@Z(ptr, f32, ptr, ptr, ptr, ptr, ptr, ptr, f32)  # checked: class types by value, see the header; bool sweep(PxVec3 * param_1, float param_2, PxGeometry * param_3, PxTransform * param_4, PxGeometry * param_5, PxTransform * param_6, PxSweepHit * param_7, PxFlags<physx::PxHitFlag::Enum,unsigned_short> param_8, float param_9)
+u8 ?sweep@PxMeshQuery@physx@@SA_NAEBVPxVec3@2@MAEBVPxGeometry@2@AEBVPxTransform@2@IPEBVPxTriangle@2@AEAUPxSweepHit@2@V?$PxFlags@W4Enum@PxHitFlag@physx@@G@2@PEBIM@Z(ptr, f32, ptr, ptr, u32, ptr, ptr, ptr, ptr, f32)  # checked: class types by value, see the header; bool sweep(PxVec3 * param_1, float param_2, PxGeometry * param_3, PxTransform * param_4, uint param_5, PxTriangle * param_6, PxSweepHit * param_7, PxFlags<physx::PxHitFlag::Enum,unsigned_short> param_8, uint * param_9, float param_10)
+u8 ?trylock@MutexImpl@shdfnd@physx@@QEAA_NXZ(ptr)  # bool trylock(MutexImpl * this) [__thiscall]
+void ?unRegisterErrorCallback@ErrorHandler@shdfnd@physx@@QEAAXAEAVPxErrorCallback@3@@Z(ptr, ptr)  # void unRegisterErrorCallback(ErrorHandler * this, PxErrorCallback * param_1) [__thiscall]
+void ?unlock@MutexImpl@shdfnd@physx@@QEAAXXZ(ptr)  # void unlock(MutexImpl * this) [__thiscall]
+void ?unlockReader@ReadWriteLock@shdfnd@physx@@QEAAXXZ(ptr)  # void unlockReader(ReadWriteLock * this) [__thiscall]
+void ?unlockWriter@ReadWriteLock@shdfnd@physx@@QEAAXXZ(ptr)  # void unlockWriter(ReadWriteLock * this) [__thiscall]
+void ?visualize@Debug@Gu@physx@@SAXAEBVPxBoxGeometry@3@AEAVRenderOutput@Cm@3@AEBVMatrix34@63@AEBVPxBounds3@3@_KMI@Z(ptr, ptr, ptr, ptr, i64, f32, u32)  # void visualize(PxBoxGeometry * param_1, RenderOutput * param_2, Matrix34 * param_3, PxBounds3 * param_4, __uint64 param_5, float param_6, uint param_7)
+void ?visualize@Debug@Gu@physx@@SAXAEBVPxCapsuleGeometry@3@AEAVRenderOutput@Cm@3@AEBVMatrix34@63@AEBVPxBounds3@3@_KMI@Z(ptr, ptr, ptr, ptr, i64, f32, u32)  # void visualize(PxCapsuleGeometry * param_1, RenderOutput * param_2, Matrix34 * param_3, PxBounds3 * param_4, __uint64 param_5, float param_6, uint param_7)
+void ?visualize@Debug@Gu@physx@@SAXAEBVPxConvexMeshGeometry@3@AEAVRenderOutput@Cm@3@AEBVMatrix34@63@AEBVPxBounds3@3@_KMI@Z(ptr, ptr, ptr, ptr, i64, f32, u32)  # void visualize(PxConvexMeshGeometry * param_1, RenderOutput * param_2, Matrix34 * param_3, PxBounds3 * param_4, __uint64 param_5, float param_6, uint param_7)
+void ?visualize@Debug@Gu@physx@@SAXAEBVPxHeightFieldGeometry@3@AEAVRenderOutput@Cm@3@AEBVMatrix34@63@AEBVPxBounds3@3@_KMI@Z(ptr, ptr, ptr, ptr, i64, f32, u32)  # void visualize(PxHeightFieldGeometry * param_1, RenderOutput * param_2, Matrix34 * param_3, PxBounds3 * param_4, __uint64 param_5, float param_6, uint param_7)
+void ?visualize@Debug@Gu@physx@@SAXAEBVPxPlaneGeometry@3@AEAVRenderOutput@Cm@3@AEBVMatrix34@63@AEBVPxBounds3@3@_KMI@Z(ptr, ptr, ptr, ptr, i64, f32, u32)  # void visualize(PxPlaneGeometry * param_1, RenderOutput * param_2, Matrix34 * param_3, PxBounds3 * param_4, __uint64 param_5, float param_6, uint param_7)
+void ?visualize@Debug@Gu@physx@@SAXAEBVPxSphereGeometry@3@AEAVRenderOutput@Cm@3@AEBVMatrix34@63@AEBVPxBounds3@3@_KMI@Z(ptr, ptr, ptr, ptr, i64, f32, u32)  # void visualize(PxSphereGeometry * param_1, RenderOutput * param_2, Matrix34 * param_3, PxBounds3 * param_4, __uint64 param_5, float param_6, uint param_7)
+void ?visualize@Debug@Gu@physx@@SAXAEBVPxTriangleMeshGeometry@3@AEAVRenderOutput@Cm@3@AEBVMatrix34@63@AEBVPxBounds3@3@_KMI@Z(ptr, ptr, ptr, ptr, i64, f32, u32)  # void visualize(PxTriangleMeshGeometry * param_1, RenderOutput * param_2, Matrix34 * param_3, PxBounds3 * param_4, __uint64 param_5, float param_6, uint param_7)
+void ?visualizeAngularLimit@Cm@physx@@YAXAEAVRenderOutput@12@MAEBVPxTransform@2@MM_N@Z(ptr, f32, ptr, f32, f32, u8)  # void visualizeAngularLimit(RenderOutput * param_1, float param_2, PxTransform * param_3, float param_4, float param_5, bool param_6)
+void ?visualizeDoubleCone@Cm@physx@@YAXAEAVRenderOutput@12@MAEBVPxTransform@2@M_N@Z(ptr, f32, ptr, f32, u8)  # void visualizeDoubleCone(RenderOutput * param_1, float param_2, PxTransform * param_3, float param_4, bool param_5)
+void ?visualizeJointFrames@Cm@physx@@YAXAEAVRenderOutput@12@MAEBVPxTransform@2@1@Z(ptr, f32, ptr, ptr)  # void visualizeJointFrames(RenderOutput * param_1, float param_2, PxTransform * param_3, PxTransform * param_4)
+void ?visualizeLimitCone@Cm@physx@@YAXAEAVRenderOutput@12@MAEBVPxTransform@2@MM_N@Z(ptr, f32, ptr, f32, f32, u8)  # void visualizeLimitCone(RenderOutput * param_1, float param_2, PxTransform * param_3, float param_4, float param_5, bool param_6)
+void ?visualizeLinearLimit@Cm@physx@@YAXAEAVRenderOutput@12@MAEBVPxTransform@2@1M_N@Z(ptr, f32, ptr, ptr, f32, u8)  # void visualizeLinearLimit(RenderOutput * param_1, float param_2, PxTransform * param_3, PxTransform * param_4, float param_5, bool param_6)
+u8 ?wait@SyncImpl@shdfnd@physx@@QEAA_NI@Z(ptr, u32)  # bool wait(SyncImpl * this, uint param_1) [__thiscall]
+u8 ?waitForQuit@ThreadImpl@shdfnd@physx@@QEAA_NXZ(ptr)  # bool waitForQuit(ThreadImpl * this) [__thiscall]
+u32 ?write@Socket@shdfnd@physx@@QEAAIPEBEI@Z(ptr, ptr, u32)  # uint write(Socket * this, uchar * param_1, uint param_2) [__thiscall]
+void ?writeDword@physx@@YAXI_NAEAVPxOutputStream@1@@Z(u32, u8, ptr)  # void writeDword(uint param_1, bool param_2, PxOutputStream * param_3)
+void ?writeFloat@physx@@YAXM_NAEAVPxOutputStream@1@@Z(f32, u8, ptr)  # void writeFloat(float param_1, bool param_2, PxOutputStream * param_3)
+void ?writeFloatBuffer@physx@@YAXPEBMI_NAEAVPxOutputStream@1@@Z(ptr, u32, u8, ptr)  # void writeFloatBuffer(float * param_1, uint param_2, bool param_3, PxOutputStream * param_4)
+u8 ?writeHeader@physx@@YA_NCCCCI_NAEAVPxOutputStream@1@@Z(i8, i8, i8, i8, u32, u8, ptr)  # bool writeHeader(char param_1, char param_2, char param_3, char param_4, uint param_5, bool param_6, PxOutputStream * param_7)
+void ?writeWord@physx@@YAXG_NAEAVPxOutputStream@1@@Z(u16, u8, ptr)  # void writeWord(ushort param_1, bool param_2, PxOutputStream * param_3)
+void ?writeWordBuffer@physx@@YAXPEBGI_NAEAVPxOutputStream@1@@Z(ptr, u32, u8, ptr)  # void writeWordBuffer(ushort * param_1, uint param_2, bool param_3, PxOutputStream * param_4)
+ptr PxCreateFoundation(u32, ptr, ptr)  # hand: physx::PxFoundation *PxCreateFoundation(PxU32 version, PxAllocatorCallback &allocator, PxErrorCallback &errorCallback); PhysX 3.4 source; ReadHeader and WriteDword match their call sites
+ptr PxGetFoundation()  # hand: physx::PxFoundation &PxGetFoundation(); PhysX 3.4 source; ReadHeader and WriteDword match their call sites
+u8 ReadHeader(u8, u8, u8, u8, ptr, ptr, ptr)  # hand: bool physx::ReadHeader(PxI8 a, PxI8 b, PxI8 c, PxI8 d, PxU32 &version, bool &mismatch, PxInputStream &stream); PhysX 3.4 source; ReadHeader and WriteDword match their call sites
+void WriteDword(u32, u8, ptr)  # hand: void physx::WriteDword(PxU32 value, bool mismatch, PxOutputStream &stream); PhysX 3.4 source; ReadHeader and WriteDword match their call sites
+void WriteFloatBuffer(ptr, u32, u8, ptr)  # hand: void physx::WriteFloatBuffer(const PxF32 *src, PxU32 nb, bool mismatch, PxOutputStream &stream); PhysX 3.4 source; ReadHeader and WriteDword match their call sites
+u8 WriteHeader(u8, u8, u8, u8, u32, u8, ptr)  # hand: bool physx::WriteHeader(PxI8 a, PxI8 b, PxI8 c, PxI8 d, PxU32 version, bool mismatch, PxOutputStream &stream); PhysX 3.4 source; ReadHeader and WriteDword match their call sites
+
+[powrprof.dll]
+i32 CallNtPowerInformation(i32, ptr, u32, ptr, u32)  # hand: NTSTATUS CallNtPowerInformation(POWER_INFORMATION_LEVEL InformationLevel, PVOID InputBuffer, ULONG InputBufferLength, PVOID OutputBuffer, ULONG OutputBufferLength)
+
+[redgalaxy64.dll]
+ptr ?CloudStorage@api@redgalaxy@@YAPEAVICloudStorage@12@XZ()  # ICloudStorage * CloudStorage(void)
+ptr ?Friends@api@redgalaxy@@YAPEAVIFriends@12@XZ()  # IFriends * Friends(void)
+ptr ?GetError@api@redgalaxy@@YAPEBVIError@12@XZ()  # IError * GetError(void)
+void ?Init@api@redgalaxy@@YAXAEBUInitOptions@12@@Z(ptr)  # void Init(InitOptions * param_1)
+ptr ?ListenerRegistrar@api@redgalaxy@@YAPEAVIListenerRegistrar@12@XZ()  # IListenerRegistrar * ListenerRegistrar(void)
+void ?ProcessData@api@redgalaxy@@YAXXZ()  # void ProcessData(void)
+void ?Shutdown@api@redgalaxy@@YAXXZ()  # void Shutdown(void)
+ptr ?Telemetry@api@redgalaxy@@YAPEAVITelemetry@12@XZ()  # ITelemetry * Telemetry(void)
+ptr ?User@api@redgalaxy@@YAPEAVIUser@12@XZ()  # IUser * User(void)
+
+[setupapi.dll]
+i32 SetupDiDestroyDeviceInfoList(ptr)  # BOOL SetupDiDestroyDeviceInfoList(HDEVINFO DeviceInfoSet)
+i32 SetupDiEnumDeviceInfo(ptr, u32, ptr)  # BOOL SetupDiEnumDeviceInfo(HDEVINFO DeviceInfoSet, DWORD MemberIndex, PSP_DEVINFO_DATA DeviceInfoData)
+i32 SetupDiEnumDeviceInterfaces(ptr, ptr, ptr, u32, ptr)  # BOOL SetupDiEnumDeviceInterfaces(HDEVINFO DeviceInfoSet, PSP_DEVINFO_DATA DeviceInfoData, GUID * InterfaceClassGuid, DWORD MemberIndex, PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData)
+ptr SetupDiGetClassDevsW(ptr, ptr, ptr, u32)  # HDEVINFO SetupDiGetClassDevsW(GUID * ClassGuid, PCWSTR Enumerator, HWND hwndParent, DWORD Flags)
+i32 SetupDiGetDeviceInterfaceDetailW(ptr, ptr, ptr, u32, ptr, ptr)  # BOOL SetupDiGetDeviceInterfaceDetailW(HDEVINFO DeviceInfoSet, PSP_DEVICE_INTERFACE_DATA DeviceInterfaceData, PSP_DEVICE_INTERFACE_DETAIL_DATA_W DeviceInterfaceDetailData, DWORD DeviceInterfaceDetailDataSize, PDWORD RequiredSize, PSP_DEVINFO_DATA DeviceInfoData)
+i32 SetupDiGetDevicePropertyW(ptr, ptr, ptr, ptr, ptr, u32, ptr, u32)  # dynamic: BOOL SetupDiGetDevicePropertyW(HDEVINFO DeviceInfoSet, PSP_DEVINFO_DATA DeviceInfoData, const DEVPROPKEY *PropertyKey, DEVPROPTYPE *PropertyType, PBYTE PropertyBuffer, DWORD PropertyBufferSize, PDWORD RequiredSize, DWORD Flags)
+i32 SetupDiGetDeviceRegistryPropertyW(ptr, ptr, u32, ptr, ptr, u32, ptr)  # BOOL SetupDiGetDeviceRegistryPropertyW(HDEVINFO DeviceInfoSet, PSP_DEVINFO_DATA DeviceInfoData, DWORD Property, PDWORD PropertyRegDataType, PBYTE PropertyBuffer, DWORD PropertyBufferSize, PDWORD RequiredSize)
+i32 SetupGetInfDriverStoreLocationW(ptr, ptr, ptr, ptr, u32, ptr)  # dynamic: BOOL SetupGetInfDriverStoreLocationW(PCWSTR FileName, PSP_ALTPLATFORM_INFO AlternatePlatformInfo, PCWSTR LocaleName, PWSTR ReturnBuffer, DWORD ReturnBufferSize, PDWORD RequiredSize)
+
+[shell32.dll]
+i32 SHCreateDirectoryExW(ptr, ptr, ptr)  # int SHCreateDirectoryExW(HWND hwnd, LPCWSTR pszPath, SECURITY_ATTRIBUTES * psa)
+i32 SHFileOperationW(ptr)  # int SHFileOperationW(LPSHFILEOPSTRUCTW lpFileOp)
+i32 SHGetFolderPathW(ptr, i32, ptr, u32, ptr)  # hand: HRESULT SHGetFolderPathW(HWND hwnd, int csidl, HANDLE hToken, DWORD dwFlags, LPWSTR pszPath)
+ptr ShellExecuteW(ptr, ptr, ptr, ptr, ptr, i32)  # HINSTANCE ShellExecuteW(HWND hwnd, LPCWSTR lpOperation, LPCWSTR lpFile, LPCWSTR lpParameters, LPCWSTR lpDirectory, INT nShowCmd)
+
+[shlwapi.dll]
+i32 PathFileExistsW(ptr)  # BOOL PathFileExistsW(LPCWSTR pszPath)
+i32 PathRemoveFileSpecW(ptr)  # BOOL PathRemoveFileSpecW(LPWSTR pszPath)
+
+[sl.interposer.dll]
+i32 CreateDXGIFactory(ptr, ptr)  # hand: HRESULT CreateDXGIFactory(REFIID riid, void **ppFactory)
+i32 CreateDXGIFactory1(ptr, ptr)  # hand: HRESULT CreateDXGIFactory1(REFIID riid, void **ppFactory)
+i32 CreateDXGIFactory2(u32, ptr, ptr)  # hand: HRESULT CreateDXGIFactory2(UINT Flags, REFIID riid, void **ppFactory)
+i32 D3D12CreateDevice(ptr, i32, ptr, ptr)  # hand: HRESULT D3D12CreateDevice(IUnknown *pAdapter, D3D_FEATURE_LEVEL MinimumFeatureLevel, REFIID riid, void **ppDevice)
+i32 D3D12GetDebugInterface(ptr, ptr)  # hand: HRESULT D3D12GetDebugInterface(REFIID riid, void **ppvDebug)
+i32 D3D12SerializeVersionedRootSignature(ptr, ptr, ptr)  # hand: HRESULT D3D12SerializeVersionedRootSignature(const D3D12_VERSIONED_ROOT_SIGNATURE_DESC *pRootSignature, ID3DBlob **ppBlob, ID3DBlob **ppErrorBlob)
+i32 DXGIGetDebugInterface1(u32, ptr, ptr)  # hand: HRESULT DXGIGetDebugInterface1(UINT Flags, REFIID riid, void **pDebug)
+u8 slEvaluateFeature(ptr, u32, u32, u32)  # hand: bool slEvaluateFeature(sl::CommandBuffer *cmdBuffer, sl::Feature feature, uint32_t frameIndex, uint32_t id); Streamline 1.x (sl.h), not checked against a caller
+u8 slGetFeatureSettings(u32, ptr, ptr)  # hand: bool slGetFeatureSettings(sl::Feature feature, const void *consts, void *settings); Streamline 1.x (sl.h), not checked against a caller
+u8 slInit(ptr, i32)  # hand: bool slInit(const sl::Preferences &pref, int applicationId); Streamline 1.x (sl.h), not checked against a caller
+u8 slIsFeatureSupported(u32, ptr)  # hand: bool slIsFeatureSupported(sl::Feature feature, uint32_t *adapterBitMask); Streamline 1.x (sl.h), not checked against a caller
+u8 slSetConstants(ptr, u32, u32)  # hand: bool slSetConstants(const sl::Constants &values, uint32_t frameIndex, uint32_t id); Streamline 1.x (sl.h), not checked against a caller
+u8 slSetFeatureConstants(u32, ptr, u32, u32)  # hand: bool slSetFeatureConstants(sl::Feature feature, const void *consts, uint32_t frameIndex, uint32_t id); Streamline 1.x (sl.h), not checked against a caller
+u8 slSetTag(ptr, u32, u32, ptr)  # hand: bool slSetTag(const sl::Resource *resource, sl::BufferType tag, uint32_t id, const sl::Extent *extent); Streamline 1.x (sl.h), not checked against a caller
+u8 slShutdown()  # hand: bool slShutdown(); Streamline 1.x (sl.h), not checked against a caller
+
+[user32.dll]
+i32 AdjustWindowRect(ptr, u32, i32)  # BOOL AdjustWindowRect(LPRECT lpRect, DWORD dwStyle, BOOL bMenu)
+ptr BeginPaint(ptr, ptr)  # HDC BeginPaint(HWND hWnd, LPPAINTSTRUCT lpPaint)
+i64 CallWindowProcW(ptr, ptr, u32, i64, i64)  # LRESULT CallWindowProcW(WNDPROC lpPrevWndFunc, HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
+i32 ClientToScreen(ptr, ptr)  # BOOL ClientToScreen(HWND hWnd, LPPOINT lpPoint)
+i32 ClipCursor(ptr)  # BOOL ClipCursor(RECT * lpRect)
+i32 CloseClipboard()  # BOOL CloseClipboard(void)
+ptr CreateDialogParamW(ptr, ptr, ptr, ptr, i64)  # HWND CreateDialogParamW(HINSTANCE hInstance, LPCWSTR lpTemplateName, HWND hWndParent, DLGPROC lpDialogFunc, LPARAM dwInitParam)
+ptr CreateWindowExW(u32, ptr, ptr, u32, i32, i32, i32, i32, ptr, ptr, ptr, ptr)  # HWND CreateWindowExW(DWORD dwExStyle, LPCWSTR lpClassName, LPCWSTR lpWindowName, DWORD dwStyle, int X, int Y, int nWidth, int nHeight, HWND hWndParent, HMENU hMenu, HINSTANCE hInstance, LPVOID lpParam)
+i64 DefWindowProcW(ptr, u32, i64, i64)  # LRESULT DefWindowProcW(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
+i32 DestroyWindow(ptr)  # BOOL DestroyWindow(HWND hWnd)
+i64 DialogBoxParamW(ptr, ptr, ptr, ptr, i64)  # INT_PTR DialogBoxParamW(HINSTANCE hInstance, LPCWSTR lpTemplateName, HWND hWndParent, DLGPROC lpDialogFunc, LPARAM dwInitParam)
+void DisableProcessWindowsGhosting()  # void DisableProcessWindowsGhosting(void)
+i64 DispatchMessageW(ptr)  # LRESULT DispatchMessageW(MSG * lpMsg)
+i32 EmptyClipboard()  # BOOL EmptyClipboard(void)
+i32 EnableWindow(ptr, i32)  # BOOL EnableWindow(HWND hWnd, BOOL bEnable)
+i32 EndDialog(ptr, i64)  # BOOL EndDialog(HWND hDlg, INT_PTR nResult)
+i32 EndPaint(ptr, ptr)  # BOOL EndPaint(HWND hWnd, PAINTSTRUCT * lpPaint)
+i32 FillRect(ptr, ptr, ptr)  # int FillRect(HDC hDC, RECT * lprc, HBRUSH hbr)
+i16 GetAsyncKeyState(i32)  # SHORT GetAsyncKeyState(int vKey)
+i32 GetClassNameW(ptr, ptr, i32)  # int GetClassNameW(HWND hWnd, LPWSTR lpClassName, int nMaxCount)
+i32 GetClientRect(ptr, ptr)  # BOOL GetClientRect(HWND hWnd, LPRECT lpRect)
+ptr GetClipboardData(u32)  # HANDLE GetClipboardData(UINT uFormat)
+i32 GetCursorPos(ptr)  # BOOL GetCursorPos(LPPOINT lpPoint)
+ptr GetDesktopWindow()  # HWND GetDesktopWindow(void)
+ptr GetDlgItem(ptr, i32)  # HWND GetDlgItem(HWND hDlg, int nIDDlgItem)
+ptr GetForegroundWindow()  # HWND GetForegroundWindow(void)
+i32 GetKeyboardLayoutNameW(ptr)  # BOOL GetKeyboardLayoutNameW(LPWSTR pwszKLID)
+i32 GetMessageW(ptr, ptr, u32, u32)  # BOOL GetMessageW(LPMSG lpMsg, HWND hWnd, UINT wMsgFilterMin, UINT wMsgFilterMax)
+u32 GetRawInputData(ptr, u32, ptr, ptr, u32)  # UINT GetRawInputData(HRAWINPUT hRawInput, UINT uiCommand, LPVOID pData, PUINT pcbSize, UINT cbSizeHeader)
+i32 GetSystemMetrics(i32)  # int GetSystemMetrics(int nIndex)
+ptr GetTopWindow(ptr)  # HWND GetTopWindow(HWND hWnd)
+ptr GetWindow(ptr, u32)  # HWND GetWindow(HWND hWnd, UINT uCmd)
+i64 GetWindowLongPtrW(ptr, i32)  # LONG_PTR GetWindowLongPtrW(HWND hWnd, int nIndex)
+i32 GetWindowRect(ptr, ptr)  # BOOL GetWindowRect(HWND hWnd, LPRECT lpRect)
+i32 GetWindowTextLengthW(ptr)  # int GetWindowTextLengthW(HWND hWnd)
+i32 GetWindowTextW(ptr, ptr, i32)  # int GetWindowTextW(HWND hWnd, LPWSTR lpString, int nMaxCount)
+u32 GetWindowThreadProcessId(ptr, ptr)  # DWORD GetWindowThreadProcessId(HWND hWnd, LPDWORD lpdwProcessId)
+i32 IntersectRect(ptr, ptr, ptr)  # BOOL IntersectRect(LPRECT lprcDst, RECT * lprcSrc1, RECT * lprcSrc2)
+i32 InvalidateRect(ptr, ptr, i32)  # BOOL InvalidateRect(HWND hWnd, RECT * lpRect, BOOL bErase)
+i32 IsClipboardFormatAvailable(u32)  # BOOL IsClipboardFormatAvailable(UINT format)
+i32 IsProcessDPIAware()  # BOOL IsProcessDPIAware(void)
+ptr LoadCursorW(ptr, ptr)  # HCURSOR LoadCursorW(HINSTANCE hInstance, LPCWSTR lpCursorName)
+ptr LoadIconW(ptr, ptr)  # HICON LoadIconW(HINSTANCE hInstance, LPCWSTR lpIconName)
+ptr LoadImageW(ptr, ptr, u32, i32, i32, u32)  # HANDLE LoadImageW(HINSTANCE hInst, LPCWSTR name, UINT type, int cx, int cy, UINT fuLoad)
+u32 MapVirtualKeyW(u32, u32)  # UINT MapVirtualKeyW(UINT uCode, UINT uMapType)
+i32 MessageBoxA(ptr, ptr, ptr, u32)  # int MessageBoxA(HWND hWnd, LPCSTR lpText, LPCSTR lpCaption, UINT uType)
+i32 MessageBoxW(ptr, ptr, ptr, u32)  # int MessageBoxW(HWND hWnd, LPCWSTR lpText, LPCWSTR lpCaption, UINT uType)
+i32 OpenClipboard(ptr)  # BOOL OpenClipboard(HWND hWndNewOwner)
+i32 PeekMessageW(ptr, ptr, u32, u32, u32)  # BOOL PeekMessageW(LPMSG lpMsg, HWND hWnd, UINT wMsgFilterMin, UINT wMsgFilterMax, UINT wRemoveMsg)
+i32 PostMessageW(ptr, u32, i64, i64)  # BOOL PostMessageW(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
+void PostQuitMessage(i32)  # void PostQuitMessage(int nExitCode)
+u16 RegisterClassExW(ptr)  # ATOM RegisterClassExW(WNDCLASSEXW * param_1)
+u16 RegisterClassW(ptr)  # ATOM RegisterClassW(WNDCLASSW * lpWndClass)
+u32 RegisterClipboardFormatW(ptr)  # UINT RegisterClipboardFormatW(LPCWSTR lpszFormat)
+ptr RegisterDeviceNotificationW(ptr, ptr, u32)  # HDEVNOTIFY RegisterDeviceNotificationW(HANDLE hRecipient, LPVOID NotificationFilter, DWORD Flags)
+i32 RegisterRawInputDevices(ptr, u32, u32)  # BOOL RegisterRawInputDevices(PCRAWINPUTDEVICE pRawInputDevices, UINT uiNumDevices, UINT cbSize)
+i32 ReleaseCapture()  # BOOL ReleaseCapture(void)
+i32 ScreenToClient(ptr, ptr)  # BOOL ScreenToClient(HWND hWnd, LPPOINT lpPoint)
+i64 SendMessageW(ptr, u32, i64, i64)  # LRESULT SendMessageW(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
+ptr SetCapture(ptr)  # HWND SetCapture(HWND hWnd)
+ptr SetClipboardData(u32, ptr)  # HANDLE SetClipboardData(UINT uFormat, HANDLE hMem)
+ptr SetCursor(ptr)  # hand: HCURSOR SetCursor(HCURSOR hCursor)
+i32 SetCursorPos(i32, i32)  # BOOL SetCursorPos(int X, int Y)
+ptr SetFocus(ptr)  # HWND SetFocus(HWND hWnd)
+i32 SetForegroundWindow(ptr)  # BOOL SetForegroundWindow(HWND hWnd)
+i32 SetProcessDPIAware()  # BOOL SetProcessDPIAware(void)
+i64 SetWindowLongPtrW(ptr, i32, i64)  # LONG_PTR SetWindowLongPtrW(HWND hWnd, int nIndex, LONG_PTR dwNewLong)
+i32 SetWindowPos(ptr, ptr, i32, i32, i32, i32, u32)  # BOOL SetWindowPos(HWND hWnd, HWND hWndInsertAfter, int X, int Y, int cx, int cy, UINT uFlags)
+i32 SetWindowTextW(ptr, ptr)  # BOOL SetWindowTextW(HWND hWnd, LPCWSTR lpString)
+i32 ShowCursor(i32)  # int ShowCursor(BOOL bShow)
+i32 ShowWindow(ptr, i32)  # BOOL ShowWindow(HWND hWnd, int nCmdShow)
+i32 TrackMouseEvent(ptr)  # BOOL TrackMouseEvent(LPTRACKMOUSEEVENT lpEventTrack)
+i32 TranslateMessage(ptr)  # BOOL TranslateMessage(MSG * lpMsg)
+i32 UnionRect(ptr, ptr, ptr)  # BOOL UnionRect(LPRECT lprcDst, RECT * lprcSrc1, RECT * lprcSrc2)
+i32 UnregisterClassW(ptr, ptr)  # BOOL UnregisterClassW(LPCWSTR lpClassName, HINSTANCE hInstance)
+i32 UnregisterDeviceNotification(ptr)  # BOOL UnregisterDeviceNotification(HDEVNOTIFY Handle)
+i32 UpdateWindow(ptr)  # BOOL UpdateWindow(HWND hWnd)
+i32 ValidateRect(ptr, ptr)  # BOOL ValidateRect(HWND hWnd, RECT * lpRect)
+
+[wininet.dll]
+i32 InternetGetConnectedState(ptr, u32)  # hand: BOOL InternetGetConnectedState(LPDWORD lpdwFlags, DWORD dwReserved)
+
+[winmm.dll]
+u32 timeBeginPeriod(u32)  # MMRESULT timeBeginPeriod(UINT uPeriod)
+u32 timeEndPeriod(u32)  # MMRESULT timeEndPeriod(UINT uPeriod)
+u32 timeGetDevCaps(ptr, u32)  # MMRESULT timeGetDevCaps(LPTIMECAPS ptc, UINT cbtc)
+u32 timeGetTime()  # DWORD timeGetTime(void)
+u32 timeKillEvent(u32)  # MMRESULT timeKillEvent(UINT uTimerID)
+u32 timeSetEvent(u32, u32, ptr, i64, u32)  # MMRESULT timeSetEvent(UINT uDelay, UINT uResolution, LPTIMECALLBACK fptc, DWORD_PTR dwUser, UINT fuEvent)
+
+[ws2_32.dll]
+i32 WSACleanup() @116  # hand: int WSACleanup(void)
+i32 WSAGetLastError() @111  # hand: int WSAGetLastError(void)
+i32 WSAStartup(u16, ptr) @115  # hand: int WSAStartup(WORD wVersionRequested, LPWSADATA lpWSAData)
+i32 __WSAFDIsSet(i64, ptr) @151  # hand: int __WSAFDIsSet(SOCKET fd, fd_set *set)
+i64 accept(i64, ptr, ptr) @1  # hand: SOCKET accept(SOCKET s, struct sockaddr *addr, int *addrlen)
+i32 bind(i64, ptr, i32) @2  # hand: int bind(SOCKET s, const struct sockaddr *name, int namelen)
+i32 closesocket(i64) @3  # hand: int closesocket(SOCKET s)
+i32 connect(i64, ptr, i32) @4  # hand: int connect(SOCKET s, const struct sockaddr *name, int namelen)
+i32 getaddrinfo(ptr, ptr, ptr, ptr)  # hand: INT getaddrinfo(PCSTR pNodeName, PCSTR pServiceName, const ADDRINFOA *pHints, PADDRINFOA *ppResult)
+i32 gethostname(ptr, i32) @57  # hand: int gethostname(char *name, int namelen)
+i32 getnameinfo(ptr, i32, ptr, u32, ptr, u32, i32)  # hand: INT getnameinfo(const SOCKADDR *pSockaddr, socklen_t SockaddrLength, PCHAR pNodeBuffer, DWORD NodeBufferSize, PCHAR pServiceBuffer, DWORD ServiceBufferSize, INT Flags)
+i32 getpeername(i64, ptr, ptr) @5  # hand: int getpeername(SOCKET s, struct sockaddr *name, int *namelen)
+u32 htonl(u32) @8  # hand: u_long htonl(u_long hostlong)
+u16 htons(u16) @9  # hand: u_short htons(u_short hostshort)
+ptr inet_ntop(i32, ptr, ptr, i64)  # hand: PCSTR inet_ntop(INT Family, const VOID *pAddr, PSTR pStringBuf, size_t StringBufSize)
+i32 inet_pton(i32, ptr, ptr)  # hand: INT inet_pton(INT Family, PCSTR pszAddrString, PVOID pAddrBuf)
+i32 ioctlsocket(i64, i32, ptr) @10  # hand: int ioctlsocket(SOCKET s, long cmd, u_long *argp)
+i32 listen(i64, i32) @13  # hand: int listen(SOCKET s, int backlog)
+u32 ntohl(u32) @14  # hand: u_long ntohl(u_long netlong)
+u16 ntohs(u16) @15  # hand: u_short ntohs(u_short netshort)
+i32 recv(i64, ptr, i32, i32) @16  # hand: int recv(SOCKET s, char *buf, int len, int flags)
+i32 recvfrom(i64, ptr, i32, i32, ptr, ptr) @17  # hand: int recvfrom(SOCKET s, char *buf, int len, int flags, struct sockaddr *from, int *fromlen)
+i32 select(i32, ptr, ptr, ptr, ptr) @18  # hand: int select(int nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds, const struct timeval *timeout)
+i32 send(i64, ptr, i32, i32) @19  # hand: int send(SOCKET s, const char *buf, int len, int flags)
+i32 sendto(i64, ptr, i32, i32, ptr, i32) @20  # hand: int sendto(SOCKET s, const char *buf, int len, int flags, const struct sockaddr *to, int tolen)
+i32 setsockopt(i64, i32, i32, ptr, i32) @21  # hand: int setsockopt(SOCKET s, int level, int optname, const char *optval, int optlen)
+i64 socket(i32, i32, i32) @23  # hand: SOCKET socket(int af, int type, int protocol)
+
+[xinput9_1_0.dll]
+u32 XInputGetCapabilities(u32, u32, ptr)  # dynamic: DWORD XInputGetCapabilities(DWORD dwUserIndex, DWORD dwFlags, XINPUT_CAPABILITIES *pCapabilities)
+u32 XInputGetState(u32, ptr)  # hand: DWORD XInputGetState(DWORD dwUserIndex, XINPUT_STATE *pState)
+u32 XInputSetState(u32, ptr)  # hand: DWORD XInputSetState(DWORD dwUserIndex, XINPUT_VIBRATION *pVibration)

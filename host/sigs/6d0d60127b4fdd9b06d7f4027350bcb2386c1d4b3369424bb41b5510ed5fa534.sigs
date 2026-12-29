@@ -1,0 +1,212 @@
+# Win64 signatures of the imports of witcher3.exe W3 PC 5.02 (the file name is its SHA-256) that host/win32.sigs
+# (W3 PC 4.04) does not have, or has for another version of the same DLL. recomp/generate.py reads
+# win32.sigs, then this file: for the same dll and name, the line here wins. Format as in win32.sigs;
+# "-> name" after a line makes the host function w3_<name>, for an API whose functions keep their
+# names but not their meaning (Streamline 1.5.6 in 4.04, 2.14.1 in 5.01: host/w3win/streamline2.c).
+#
+# Source: the prototypes Ghidra gave the imports in the project of 5.01); "hand:" lines are written from the SDK headers where Ghidra had none (middleware
+# without type archives: AGS, FidelityFX, Aftermath, XeLL, XeSS frame generation, Streamline 2,
+# WinHTTP). The hand lines are not yet checked against a call site of the game.
+
+[advapi32.dll]
+i32 RegOpenKeyExA(ptr, ptr, u32, u32, ptr)  # LSTATUS RegOpenKeyExA(HKEY hKey, LPCSTR lpSubKey, DWORD ulOptions, REGSAM samDesired, PHKEY phkResult)
+i32 RegQueryValueExA(ptr, ptr, ptr, ptr, ptr, ptr)  # LSTATUS RegQueryValueExA(HKEY hKey, LPCSTR lpValueName, LPDWORD lpReserved, LPDWORD lpType, LPBYTE lpData, LPDWORD lpcbData)
+u8 SystemFunction036(ptr, u32)  # dynamic: BOOLEAN RtlGenRandom(PVOID RandomBuffer, ULONG RandomBufferLength)
+
+[amd_ags_x64.dll]
+i32 agsDeInitialize(ptr)  # hand: AGSReturnCode agsDeInitialize(AGSContext *context)
+i32 agsDriverExtensionsDX12_CreateDevice(ptr, ptr, ptr, ptr)  # hand: AGSReturnCode agsDriverExtensionsDX12_CreateDevice(AGSContext *context, const AGSDX12DeviceCreationParams *creationParams, const AGSDX12ExtensionParams *extensionParams, AGSDX12ReturnedParams *returnedParams)
+i32 agsDriverExtensionsDX12_DestroyDevice(ptr, ptr, ptr)  # hand: AGSReturnCode agsDriverExtensionsDX12_DestroyDevice(AGSContext *context, ID3D12Device *device, unsigned int *deviceReferences)
+i32 agsDriverExtensionsDX12_PopMarker(ptr, ptr)  # hand: AGSReturnCode agsDriverExtensionsDX12_PopMarker(AGSContext *context, ID3D12GraphicsCommandList *commandList)
+i32 agsDriverExtensionsDX12_PushMarker(ptr, ptr, ptr)  # hand: AGSReturnCode agsDriverExtensionsDX12_PushMarker(AGSContext *context, ID3D12GraphicsCommandList *commandList, const char *data)
+i32 agsGetVersionNumber()  # hand: int agsGetVersionNumber(void)
+i32 agsInitialize(i32, ptr, ptr, ptr)  # hand: AGSReturnCode agsInitialize(int agsVersion, const AGSConfiguration *config, AGSContext **context, AGSGPUInfo *gpuInfo); AGS 6
+
+[amd_fidelityfx_loader_dx12.dll]
+u32 ffxConfigure(ptr, ptr)  # hand: ffxReturnCode_t ffxConfigure(ffxContext *context, const ffxConfigureDescHeader *desc); FidelityFX SDK 1.1 (ffx_api.h)
+u32 ffxCreateContext(ptr, ptr, ptr)  # hand: ffxReturnCode_t ffxCreateContext(ffxContext *context, ffxCreateContextDescHeader *desc, const ffxAllocationCallbacks *memCb); FidelityFX SDK 1.1 (ffx_api.h)
+u32 ffxDestroyContext(ptr, ptr)  # hand: ffxReturnCode_t ffxDestroyContext(ffxContext *context, const ffxAllocationCallbacks *memCb); FidelityFX SDK 1.1 (ffx_api.h)
+u32 ffxDispatch(ptr, ptr)  # hand: ffxReturnCode_t ffxDispatch(ffxContext *context, const ffxDispatchDescHeader *desc); FidelityFX SDK 1.1 (ffx_api.h)
+u32 ffxQuery(ptr, ptr)  # hand: ffxReturnCode_t ffxQuery(ffxContext *context, ffxQueryDescHeader *desc); FidelityFX SDK 1.1 (ffx_api.h)
+
+[api-ms-win-shcore-scaling-l1-1-1.dll]
+i32 GetScaleFactorForMonitor(ptr, ptr)  # hand: HRESULT GetScaleFactorForMonitor(HMONITOR hMon, DEVICE_SCALE_FACTOR *pScale)
+
+[dbghelp.dll]
+i32 EnumerateLoadedModules64(ptr, ptr, ptr)  # hand: BOOL EnumerateLoadedModules64(HANDLE hProcess, PENUMLOADED_MODULES_CALLBACK64 EnumLoadedModulesCallback, PVOID UserContext)
+i32 SymInitialize(ptr, ptr, i32)  # hand: BOOL SymInitialize(HANDLE hProcess, PCSTR UserSearchPath, BOOL fInvadeProcess)
+
+[gfsdk_aftermath_lib.x64.dll]
+i32 GFSDK_Aftermath_DisableGpuCrashDumps()  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_DisableGpuCrashDumps(void)
+i32 GFSDK_Aftermath_DX12_CreateContextHandle(ptr, ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_DX12_CreateContextHandle(IUnknown *pDx12Unknown, GFSDK_Aftermath_ContextHandle *pOutContextHandle)
+i32 GFSDK_Aftermath_DX12_Initialize(i32, u32, ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_DX12_Initialize(GFSDK_Aftermath_Version version, uint32_t flags, ID3D12Device *pDevice)
+i32 GFSDK_Aftermath_DX12_RegisterResource(ptr, ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_DX12_RegisterResource(ID3D12Resource *pResource, GFSDK_Aftermath_ResourceHandle *pOutResourceHandle)
+i32 GFSDK_Aftermath_DX12_UnregisterResource(ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_DX12_UnregisterResource(GFSDK_Aftermath_ResourceHandle resourceHandle)
+i32 GFSDK_Aftermath_EnableGpuCrashDumps(i32, u32, u32, ptr, ptr, ptr, ptr, ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_EnableGpuCrashDumps(GFSDK_Aftermath_Version, uint32_t watchedApis, uint32_t flags, GpuCrashDumpCb, ShaderDebugInfoCb, CrashDumpDescriptionCb, ResolveMarkerCb, void *pUserData); SDK 2023+ (older SDKs have no ResolveMarkerCb)
+i32 GFSDK_Aftermath_GetData(u32, ptr, ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_GetData(uint32_t numContexts, const GFSDK_Aftermath_ContextHandle *pContextHandles, GFSDK_Aftermath_ContextData *pOutContextData)
+i32 GFSDK_Aftermath_GetDeviceStatus(ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_GetDeviceStatus(GFSDK_Aftermath_Device_Status *pOutStatus)
+i32 GFSDK_Aftermath_GetPageFaultInformation(ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_GetPageFaultInformation(GFSDK_Aftermath_PageFaultInformation *pOutPageFaultInformation)
+i32 GFSDK_Aftermath_ReleaseContextHandle(ptr)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_ReleaseContextHandle(GFSDK_Aftermath_ContextHandle contextHandle)
+i32 GFSDK_Aftermath_SetEventMarker(ptr, ptr, u32)  # hand: GFSDK_Aftermath_Result GFSDK_Aftermath_SetEventMarker(GFSDK_Aftermath_ContextHandle contextHandle, const void *markerData, uint32_t markerDataSize)
+
+[kernel32.dll]
+i32 AreFileApisANSI()  # dynamic: BOOL AreFileApisANSI(void)
+i32 CancelIoEx(ptr, ptr)  # BOOL CancelIoEx(HANDLE hFile, LPOVERLAPPED lpOverlapped)
+i32 CopyFileA(ptr, ptr, i32)  # BOOL CopyFileA(LPCSTR lpExistingFileName, LPCSTR lpNewFileName, BOOL bFailIfExists)
+i32 CreateDirectoryExW(ptr, ptr, ptr)  # BOOL CreateDirectoryExW(LPCWSTR lpTemplateDirectory, LPCWSTR lpNewDirectory, LPSECURITY_ATTRIBUTES lpSecurityAttributes)
+ptr CreateFile2(ptr, u32, u32, u32, ptr)  # hand: HANDLE CreateFile2(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode, DWORD dwCreationDisposition, LPCREATEFILE2_EXTENDED_PARAMETERS pCreateExParams)
+ptr CreateFileA(ptr, u32, u32, ptr, u32, u32, ptr)  # HANDLE CreateFileA(LPCSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode, LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile)
+ptr CreateMutexW(ptr, i32, ptr)  # HANDLE CreateMutexW(LPSECURITY_ATTRIBUTES lpMutexAttributes, BOOL bInitialOwner, LPCWSTR lpName)
+i32 CreateProcessA(ptr, ptr, ptr, ptr, i32, u32, ptr, ptr, ptr, ptr)  # BOOL CreateProcessA(LPCSTR lpApplicationName, LPSTR lpCommandLine, LPSECURITY_ATTRIBUTES lpProcessAttributes, LPSECURITY_ATTRIBUTES lpThreadAttributes, BOOL bInheritHandles, DWORD dwCreationFlags, LPVOID lpEnvironment, LPCSTR lpCurrentDirectory, LPSTARTUPINFOA lpStartupInfo, LPPROCESS_INFORMATION lpProcessInformation)
+ptr FindFirstFileA(ptr, ptr)  # HANDLE FindFirstFileA(LPCSTR lpFileName, LPWIN32_FIND_DATAA lpFindFileData)
+i32 FindNextFileA(ptr, ptr)  # BOOL FindNextFileA(HANDLE hFindFile, LPWIN32_FIND_DATAA lpFindFileData)
+u32 FormatMessageA(u32, ptr, u32, u32, ptr, u32, ptr)  # DWORD FormatMessageA(DWORD dwFlags, LPCVOID lpSource, DWORD dwMessageId, DWORD dwLanguageId, LPSTR lpBuffer, DWORD nSize, va_list * Arguments)
+u32 GetCurrentDirectoryA(u32, ptr)  # DWORD GetCurrentDirectoryA(DWORD nBufferLength, LPSTR lpBuffer)
+i32 GetFileAttributesExW(ptr, i32, ptr)  # BOOL GetFileAttributesExW(LPCWSTR lpFileName, GET_FILEEX_INFO_LEVELS fInfoLevelId, LPVOID lpFileInformation)
+u32 GetFullPathNameA(ptr, u32, ptr, ptr)  # DWORD GetFullPathNameA(LPCSTR lpFileName, DWORD nBufferLength, LPSTR lpBuffer, LPSTR * lpFilePart)
+i32 GetHandleInformation(ptr, ptr)  # BOOL GetHandleInformation(HANDLE hObject, LPDWORD lpdwFlags)
+i32 GetLogicalProcessorInformationEx(i32, ptr, ptr)  # BOOL GetLogicalProcessorInformationEx(LOGICAL_PROCESSOR_RELATIONSHIP RelationshipType, PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX Buffer, PDWORD ReturnedLength)
+i32 GetOverlappedResult(ptr, ptr, ptr, i32)  # BOOL GetOverlappedResult(HANDLE hFile, LPOVERLAPPED lpOverlapped, LPDWORD lpNumberOfBytesTransferred, BOOL bWait)
+i32 GetOverlappedResultEx(ptr, ptr, ptr, u32, i32)  # hand: BOOL GetOverlappedResultEx(HANDLE hFile, LPOVERLAPPED lpOverlapped, LPDWORD lpNumberOfBytesTransferred, DWORD dwMilliseconds, BOOL bAlertable)
+i32 GetSystemCpuSetInformation(ptr, u32, ptr, ptr, u32)  # hand: BOOL GetSystemCpuSetInformation(PSYSTEM_CPU_SET_INFORMATION Information, ULONG BufferLength, PULONG ReturnedLength, HANDLE Process, ULONG Flags)
+u32 GetTempPathA(u32, ptr)  # DWORD GetTempPathA(DWORD nBufferLength, LPSTR lpBuffer)
+i32 K32EnumProcesses(ptr, u32, ptr)  # hand: BOOL K32EnumProcesses(DWORD *lpidProcess, DWORD cb, LPDWORD lpcbNeeded)
+i32 K32EnumProcessModules(ptr, ptr, u32, ptr)  # hand: BOOL K32EnumProcessModules(HANDLE hProcess, HMODULE *lphModule, DWORD cb, LPDWORD lpcbNeeded)
+u32 K32GetModuleBaseNameA(ptr, ptr, ptr, u32)  # hand: DWORD K32GetModuleBaseNameA(HANDLE hProcess, HMODULE hModule, LPSTR lpBaseName, DWORD nSize)
+i32 K32GetProcessMemoryInfo(ptr, ptr, u32)  # hand: BOOL K32GetProcessMemoryInfo(HANDLE Process, PPROCESS_MEMORY_COUNTERS ppsmemCounters, DWORD cb)
+i32 SetThreadDescription(ptr, ptr)  # dynamic: HRESULT SetThreadDescription(HANDLE hThread, PCWSTR lpThreadDescription)
+i32 lstrcmpA(ptr, ptr)  # int lstrcmpA(LPCSTR lpString1, LPCSTR lpString2)
+i32 lstrlenA(ptr)  # int lstrlenA(LPCSTR lpString)
+ptr OpenFileMappingA(u32, i32, ptr)  # HANDLE OpenFileMappingA(DWORD dwDesiredAccess, BOOL bInheritHandle, LPCSTR lpName)
+ptr OpenProcess(u32, i32, u32)  # HANDLE OpenProcess(DWORD dwDesiredAccess, BOOL bInheritHandle, DWORD dwProcessId)
+i32 ReadProcessMemory(ptr, ptr, ptr, i64, ptr)  # BOOL ReadProcessMemory(HANDLE hProcess, LPCVOID lpBaseAddress, LPVOID lpBuffer, SIZE_T nSize, SIZE_T * lpNumberOfBytesRead)
+i32 RemoveDirectoryW(ptr)  # BOOL RemoveDirectoryW(LPCWSTR lpPathName)
+i32 ReplaceFileW(ptr, ptr, ptr, u32, ptr, ptr)  # BOOL ReplaceFileW(LPCWSTR lpReplacedFileName, LPCWSTR lpReplacementFileName, LPCWSTR lpBackupFileName, DWORD dwReplaceFlags, LPVOID lpExclude, LPVOID lpReserved)
+i32 SetCurrentDirectoryA(ptr)  # BOOL SetCurrentDirectoryA(LPCSTR lpPathName)
+i32 SetProcessAffinityMask(ptr, i64)  # BOOL SetProcessAffinityMask(HANDLE hProcess, DWORD_PTR dwProcessAffinityMask)
+u32 SetThreadIdealProcessor(ptr, u32)  # DWORD SetThreadIdealProcessor(HANDLE hThread, DWORD dwIdealProcessor)
+i32 SetThreadInformation(ptr, i32, ptr, u32)  # hand: BOOL SetThreadInformation(HANDLE hThread, THREAD_INFORMATION_CLASS ThreadInformationClass, LPVOID ThreadInformation, DWORD ThreadInformationSize)
+i32 SetThreadSelectedCpuSets(ptr, ptr, u32)  # hand: BOOL SetThreadSelectedCpuSets(HANDLE Thread, const ULONG *CpuSetIds, ULONG CpuSetIdCount)
+i32 SleepConditionVariableSRW(ptr, ptr, u32, u32)  # BOOL SleepConditionVariableSRW(PCONDITION_VARIABLE ConditionVariable, PSRWLOCK SRWLock, DWORD dwMilliseconds, ULONG Flags)
+i32 TerminateThread(ptr, u32)  # BOOL TerminateThread(HANDLE hThread, DWORD dwExitCode)
+
+[libcurl.dll]
+ptr curl_easy_escape(ptr, ptr, i32)  # hand: char *curl_easy_escape(CURL *curl, const char *string, int length)
+void curl_free(ptr)  # hand: void curl_free(void *p)
+
+[libxell.dll]
+i32 xellAddMarkerData(ptr, u32, i32)  # hand: xell_result_t xellAddMarkerData(xell_context_handle_t context, uint32_t frame_id, xell_latency_marker_type_t marker)
+i32 xellD3D12CreateContext(ptr, ptr)  # hand: xell_result_t xellD3D12CreateContext(ID3D12Device *device, xell_context_handle_t *out_context)
+i32 xellDestroyContext(ptr)  # hand: xell_result_t xellDestroyContext(xell_context_handle_t context)
+i32 xellGetVersion(ptr)  # hand: xell_result_t xellGetVersion(xell_version_t *pVersion)
+i32 xellSetSleepMode(ptr, ptr)  # hand: xell_result_t xellSetSleepMode(xell_context_handle_t context, const xell_sleep_params_t *param)
+i32 xellSleep(ptr, u32)  # hand: xell_result_t xellSleep(xell_context_handle_t context, uint32_t frame_id)
+
+[libxess_fg.dll]
+i32 xefgSwapChainD3D12CreateContext(ptr, ptr)  # hand: xefg_swapchain_result_t xefgSwapChainD3D12CreateContext(ID3D12Device *pDevice, xefg_swapchain_handle_t *phSwapChain)
+i32 xefgSwapChainD3D12GetSwapChainPtr(ptr, ptr, ptr)  # hand: xefg_swapchain_result_t xefgSwapChainD3D12GetSwapChainPtr(xefg_swapchain_handle_t hSwapChain, REFIID riid, void **ppSwapChain)
+i32 xefgSwapChainD3D12InitFromSwapChain(ptr, ptr, ptr)  # hand: xefg_swapchain_result_t xefgSwapChainD3D12InitFromSwapChain(xefg_swapchain_handle_t hSwapChain, ID3D12CommandQueue *pCmdQueue, const xefg_swapchain_d3d12_init_params_t *pInitParams)
+i32 xefgSwapChainD3D12TagFrameResource(ptr, ptr, u32, ptr)  # hand: xefg_swapchain_result_t xefgSwapChainD3D12TagFrameResource(xefg_swapchain_handle_t hSwapChain, ID3D12CommandList *pCmdList, uint32_t presentId, const xefg_swapchain_d3d12_resource_data_t *pResData)
+i32 xefgSwapChainDestroy(ptr)  # hand: xefg_swapchain_result_t xefgSwapChainDestroy(xefg_swapchain_handle_t hSwapChain)
+i32 xefgSwapChainGetLastPresentStatus(ptr, ptr)  # hand: xefg_swapchain_result_t xefgSwapChainGetLastPresentStatus(xefg_swapchain_handle_t hSwapChain, xefg_swapchain_present_status_t *pPresentStatus)
+i32 xefgSwapChainGetVersion(ptr)  # hand: xefg_swapchain_result_t xefgSwapChainGetVersion(xefg_swapchain_version_t *pVersion)
+i32 xefgSwapChainSetEnabled(ptr, u32)  # hand: xefg_swapchain_result_t xefgSwapChainSetEnabled(xefg_swapchain_handle_t hSwapChain, uint32_t enable)
+i32 xefgSwapChainSetLatencyReduction(ptr, ptr)  # hand: xefg_swapchain_result_t xefgSwapChainSetLatencyReduction(xefg_swapchain_handle_t hSwapChain, void *hXeLLContext)
+i32 xefgSwapChainSetPresentId(ptr, u32)  # hand: xefg_swapchain_result_t xefgSwapChainSetPresentId(xefg_swapchain_handle_t hSwapChain, uint32_t presentId)
+i32 xefgSwapChainTagFrameConstants(ptr, u32, ptr)  # hand: xefg_swapchain_result_t xefgSwapChainTagFrameConstants(xefg_swapchain_handle_t hSwapChain, uint32_t presentId, const xefg_swapchain_frame_constant_data_t *pConstants)
+
+[ntdll.dll]
+i32 NtQueryInformationProcess(ptr, i32, ptr, u32, ptr)  # hand: NTSTATUS NtQueryInformationProcess(HANDLE ProcessHandle, PROCESSINFOCLASS ProcessInformationClass, PVOID ProcessInformation, ULONG ProcessInformationLength, PULONG ReturnLength)
+void RtlGetDeviceFamilyInfoEnum(ptr, ptr, ptr)  # hand: VOID RtlGetDeviceFamilyInfoEnum(ULONGLONG *pullUAPInfo, DWORD *pulDeviceFamily, DWORD *pulDeviceForm)
+ptr RtlLookupFunctionEntry(i64, ptr, ptr)  # PRUNTIME_FUNCTION RtlLookupFunctionEntry(DWORD64 ControlPc, PDWORD64 ImageBase, PUNWIND_HISTORY_TABLE HistoryTable)
+ptr RtlPcToFileHeader(ptr, ptr)  # PVOID RtlPcToFileHeader(PVOID PcValue, PVOID * BaseOfImage)
+ptr RtlVirtualUnwind(u32, i64, i64, ptr, ptr, ptr, ptr, ptr)  # PEXCEPTION_ROUTINE RtlVirtualUnwind(DWORD HandlerType, DWORD64 ImageBase, DWORD64 ControlPc, PRUNTIME_FUNCTION FunctionEntry, PCONTEXT ContextRecord, PVOID * HandlerData, PDWORD64 EstablisherFrame, PKNONVOLATILE_CONTEXT_POINTERS ContextPointers)
+
+[physx3common_x64.dll]
+void ?PxSetAssertHandler@physx@@YAXAEAVPxAssertHandler@1@@Z(ptr)  # void PxSetAssertHandler(PxAssertHandler * param_1)
+
+[redgalaxy64.dll]
+ptr ?Utils@api@redgalaxy@@YAPEAVIUtils@12@XZ()  # IUtils * Utils(void)
+
+[shell32.dll]
+ptr ShellExecuteA(ptr, ptr, ptr, ptr, ptr, i32)  # HINSTANCE ShellExecuteA(HWND hwnd, LPCSTR lpOperation, LPCSTR lpFile, LPCSTR lpParameters, LPCSTR lpDirectory, INT nShowCmd)
+i32 SHFileOperationA(ptr)  # int SHFileOperationA(LPSHFILEOPSTRUCTA lpFileOp)
+i32 SHGetFolderPathA(ptr, i32, ptr, u32, ptr)  # hand: HRESULT SHGetFolderPathA(HWND hwnd, int csidl, HANDLE hToken, DWORD dwFlags, LPSTR pszPath)
+i32 SHGetKnownFolderPath(ptr, u32, ptr, ptr)  # hand: HRESULT SHGetKnownFolderPath(REFKNOWNFOLDERID rfid, DWORD dwFlags, HANDLE hToken, PWSTR *ppszPath)
+
+[shlwapi.dll]
+i32 PathFileExistsA(ptr)  # BOOL PathFileExistsA(LPCSTR pszPath)
+i32 PathRemoveFileSpecA(ptr)  # BOOL PathRemoveFileSpecA(LPSTR pszPath)
+
+[sl.interposer.dll]
+i32 D3D12SerializeRootSignature(ptr, i32, ptr, ptr)  # hand: HRESULT D3D12SerializeRootSignature(const D3D12_ROOT_SIGNATURE_DESC *pRootSignature, D3D_ROOT_SIGNATURE_VERSION Version, ID3DBlob **ppBlob, ID3DBlob **ppErrorBlob)
+i32 slEvaluateFeature(u32, ptr, ptr, u32, ptr) -> sl2_slEvaluateFeature  # hand: sl::Result slEvaluateFeature(sl::Feature feature, const sl::FrameToken &frame, const sl::BaseStructure **inputs, uint32_t numInputs, sl::CommandBuffer *cmdBuffer); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+i32 slGetFeatureFunction(u32, ptr, ptr) -> sl2_slGetFeatureFunction  # hand: sl::Result slGetFeatureFunction(sl::Feature feature, const char *functionName, void *&function); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+i32 slGetNewFrameToken(ptr, ptr) -> sl2_slGetNewFrameToken  # hand: sl::Result slGetNewFrameToken(sl::FrameToken *&token, const uint32_t *frameIndex); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+i32 slInit(ptr, i64) -> sl2_slInit  # hand: sl::Result slInit(const sl::Preferences &pref, uint64_t sdkVersion); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+i32 slIsFeatureLoaded(u32, ptr) -> sl2_slIsFeatureLoaded  # hand: sl::Result slIsFeatureLoaded(sl::Feature feature, bool &loaded); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+i32 slIsFeatureSupported(u32, ptr) -> sl2_slIsFeatureSupported  # hand: sl::Result slIsFeatureSupported(sl::Feature feature, const sl::AdapterInfo &adapterInfo); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+i32 slSetConstants(ptr, ptr, ptr) -> sl2_slSetConstants  # hand: sl::Result slSetConstants(const sl::Constants &values, const sl::FrameToken &frame, const sl::ViewportHandle &viewport); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+i32 slSetD3DDevice(ptr) -> sl2_slSetD3DDevice  # hand: sl::Result slSetD3DDevice(void *d3dDevice); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+i32 slSetFeatureLoaded(u32, u8) -> sl2_slSetFeatureLoaded  # hand: sl::Result slSetFeatureLoaded(sl::Feature feature, bool loaded); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+i32 slSetTagForFrame(ptr, ptr, ptr, u32, ptr) -> sl2_slSetTagForFrame  # hand: sl::Result slSetTagForFrame(const sl::FrameToken &frame, const sl::ViewportHandle &viewport, const sl::ResourceTag *resources, uint32_t numResources, sl::CommandBuffer *cmdBuffer); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+i32 slShutdown() -> sl2_slShutdown  # hand: sl::Result slShutdown(); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+i32 slUpgradeInterface(ptr) -> sl2_slUpgradeInterface  # hand: sl::Result slUpgradeInterface(void **baseInterface); Streamline 2.x (sl.h of 2.14), sl::Result: 0 is eOk
+
+[user32.dll]
+ptr CreateDialogParamA(ptr, ptr, ptr, ptr, i64)  # HWND CreateDialogParamA(HINSTANCE hInstance, LPCSTR lpTemplateName, HWND hWndParent, DLGPROC lpDialogFunc, LPARAM dwInitParam)
+ptr CreateWindowExA(u32, ptr, ptr, u32, i32, i32, i32, i32, ptr, ptr, ptr, ptr)  # HWND CreateWindowExA(DWORD dwExStyle, LPCSTR lpClassName, LPCSTR lpWindowName, DWORD dwStyle, int X, int Y, int nWidth, int nHeight, HWND hWndParent, HMENU hMenu, HINSTANCE hInstance, LPVOID lpParam)
+i64 DefWindowProcA(ptr, u32, i64, i64)  # LRESULT DefWindowProcA(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
+i64 DialogBoxParamA(ptr, ptr, ptr, ptr, i64)  # INT_PTR DialogBoxParamA(HINSTANCE hInstance, LPCSTR lpTemplateName, HWND hWndParent, DLGPROC lpDialogFunc, LPARAM dwInitParam)
+i64 DispatchMessageA(ptr)  # LRESULT DispatchMessageA(MSG * lpMsg)
+i32 EnumDisplaySettingsA(ptr, u32, ptr)  # BOOL EnumDisplaySettingsA(LPCSTR lpszDeviceName, DWORD iModeNum, DEVMODEA * lpDevMode)
+i32 GetClassNameA(ptr, ptr, i32)  # int GetClassNameA(HWND hWnd, LPSTR lpClassName, int nMaxCount)
+i32 GetKeyboardLayoutNameA(ptr)  # BOOL GetKeyboardLayoutNameA(LPSTR pwszKLID)
+i32 GetMessageA(ptr, ptr, u32, u32)  # BOOL GetMessageA(LPMSG lpMsg, HWND hWnd, UINT wMsgFilterMin, UINT wMsgFilterMax)
+i32 GetPointerInfo(u32, ptr)  # hand: BOOL GetPointerInfo(UINT32 pointerId, POINTER_INFO *pointerInfo)
+i32 GetPointerType(u32, ptr)  # hand: BOOL GetPointerType(UINT32 pointerId, POINTER_INPUT_TYPE *pointerType)
+i64 GetWindowLongPtrA(ptr, i32)  # LONG_PTR GetWindowLongPtrA(HWND hWnd, int nIndex)
+i32 GetWindowTextA(ptr, ptr, i32)  # int GetWindowTextA(HWND hWnd, LPSTR lpString, int nMaxCount)
+i32 GetWindowTextLengthA(ptr)  # int GetWindowTextLengthA(HWND hWnd)
+i32 IsIconic(ptr)  # BOOL IsIconic(HWND hWnd)
+ptr LoadCursorA(ptr, ptr)  # HCURSOR LoadCursorA(HINSTANCE hInstance, LPCSTR lpCursorName)
+ptr LoadIconA(ptr, ptr)  # HICON LoadIconA(HINSTANCE hInstance, LPCSTR lpIconName)
+ptr LoadImageA(ptr, ptr, u32, i32, i32, u32)  # HANDLE LoadImageA(HINSTANCE hInst, LPCSTR name, UINT type, int cx, int cy, UINT fuLoad)
+u32 MapVirtualKeyA(u32, u32)  # UINT MapVirtualKeyA(UINT uCode, UINT uMapType)
+i32 PeekMessageA(ptr, ptr, u32, u32, u32)  # BOOL PeekMessageA(LPMSG lpMsg, HWND hWnd, UINT wMsgFilterMin, UINT wMsgFilterMax, UINT wRemoveMsg)
+i32 PostMessageA(ptr, u32, i64, i64)  # BOOL PostMessageA(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
+u16 RegisterClassA(ptr)  # ATOM RegisterClassA(WNDCLASSA * lpWndClass)
+u16 RegisterClassExA(ptr)  # ATOM RegisterClassExA(WNDCLASSEXA * param_1)
+u32 RegisterClipboardFormatA(ptr)  # UINT RegisterClipboardFormatA(LPCSTR lpszFormat)
+i64 SendMessageA(ptr, u32, i64, i64)  # LRESULT SendMessageA(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam)
+i64 SetWindowLongPtrA(ptr, i32, i64)  # LONG_PTR SetWindowLongPtrA(HWND hWnd, int nIndex, LONG_PTR dwNewLong)
+i32 SetWindowTextA(ptr, ptr)  # BOOL SetWindowTextA(HWND hWnd, LPCSTR lpString)
+i32 UnregisterClassA(ptr, ptr)  # BOOL UnregisterClassA(LPCSTR lpClassName, HINSTANCE hInstance)
+
+[winhttp.dll]
+i32 WinHttpAddRequestHeaders(ptr, ptr, u32, u32)  # hand: BOOL WinHttpAddRequestHeaders(HINTERNET hRequest, LPCWSTR lpszHeaders, DWORD dwHeadersLength, DWORD dwModifiers)
+i32 WinHttpCloseHandle(ptr)  # hand: BOOL WinHttpCloseHandle(HINTERNET hInternet)
+ptr WinHttpConnect(ptr, ptr, u16, u32)  # hand: HINTERNET WinHttpConnect(HINTERNET hSession, LPCWSTR pswzServerName, INTERNET_PORT nServerPort, DWORD dwReserved)
+ptr WinHttpOpen(ptr, u32, ptr, ptr, u32)  # hand: HINTERNET WinHttpOpen(LPCWSTR pszAgentW, DWORD dwAccessType, LPCWSTR pszProxyW, LPCWSTR pszProxyBypassW, DWORD dwFlags)
+ptr WinHttpOpenRequest(ptr, ptr, ptr, ptr, ptr, ptr, u32)  # hand: HINTERNET WinHttpOpenRequest(HINTERNET hConnect, LPCWSTR pwszVerb, LPCWSTR pwszObjectName, LPCWSTR pwszVersion, LPCWSTR pwszReferrer, LPCWSTR *ppwszAcceptTypes, DWORD dwFlags)
+i32 WinHttpQueryDataAvailable(ptr, ptr)  # hand: BOOL WinHttpQueryDataAvailable(HINTERNET hRequest, LPDWORD lpdwNumberOfBytesAvailable)
+i32 WinHttpQueryHeaders(ptr, u32, ptr, ptr, ptr, ptr)  # hand: BOOL WinHttpQueryHeaders(HINTERNET hRequest, DWORD dwInfoLevel, LPCWSTR pwszName, LPVOID lpBuffer, LPDWORD lpdwBufferLength, LPDWORD lpdwIndex)
+i32 WinHttpReadData(ptr, ptr, u32, ptr)  # hand: BOOL WinHttpReadData(HINTERNET hRequest, LPVOID lpBuffer, DWORD dwNumberOfBytesToRead, LPDWORD lpdwNumberOfBytesRead)
+i32 WinHttpReceiveResponse(ptr, ptr)  # hand: BOOL WinHttpReceiveResponse(HINTERNET hRequest, LPVOID lpReserved)
+i32 WinHttpSendRequest(ptr, ptr, u32, ptr, u32, u32, i64)  # hand: BOOL WinHttpSendRequest(HINTERNET hRequest, LPCWSTR lpszHeaders, DWORD dwHeadersLength, LPVOID lpOptional, DWORD dwOptionalLength, DWORD dwTotalLength, DWORD_PTR dwContext)
+i32 WinHttpSetOption(ptr, u32, ptr, u32)  # hand: BOOL WinHttpSetOption(HINTERNET hInternet, DWORD dwOption, LPVOID lpBuffer, DWORD dwBufferLength)
+ptr WinHttpSetStatusCallback(ptr, ptr, u32, i64)  # hand: WINHTTP_STATUS_CALLBACK WinHttpSetStatusCallback(HINTERNET hInternet, WINHTTP_STATUS_CALLBACK lpfnInternetCallback, DWORD dwNotificationFlags, DWORD_PTR dwReserved)
+i32 WinHttpSetTimeouts(ptr, i32, i32, i32, i32)  # hand: BOOL WinHttpSetTimeouts(HINTERNET hInternet, int nResolveTimeout, int nConnectTimeout, int nSendTimeout, int nReceiveTimeout)
+i32 WinHttpWriteData(ptr, ptr, u32, ptr)  # hand: BOOL WinHttpWriteData(HINTERNET hRequest, LPCVOID lpBuffer, DWORD dwNumberOfBytesToWrite, LPDWORD lpdwNumberOfBytesWritten)
+
+[ws2_32.dll]
+i32 getsockname(i64, ptr, ptr) @6  # hand: int getsockname(SOCKET s, struct sockaddr *name, int *namelen)
+i32 WSARecv(i64, ptr, u32, ptr, ptr, ptr, ptr)  # hand: int WSARecv(SOCKET s, LPWSABUF lpBuffers, DWORD dwBufferCount, LPDWORD lpNumberOfBytesRecvd, LPDWORD lpFlags, LPWSAOVERLAPPED lpOverlapped, LPWSAOVERLAPPED_COMPLETION_ROUTINE lpCompletionRoutine)
+i32 WSASend(i64, ptr, u32, ptr, u32, ptr, ptr)  # hand: int WSASend(SOCKET s, LPWSABUF lpBuffers, DWORD dwBufferCount, LPDWORD lpNumberOfBytesSent, DWORD dwFlags, LPWSAOVERLAPPED lpOverlapped, LPWSAOVERLAPPED_COMPLETION_ROUTINE lpCompletionRoutine)
+i64 WSASocketW(i32, i32, i32, ptr, u32, u32)  # hand: SOCKET WSASocketW(int af, int type, int protocol, LPWSAPROTOCOL_INFOW lpProtocolInfo, GROUP g, DWORD dwFlags)
+
+[xaudio2_9redist.dll]
+i32 XAudio2Create(ptr, u32, u32) @1  # hand: HRESULT XAudio2Create(IXAudio2 **ppXAudio2, UINT32 Flags, XAUDIO2_PROCESSOR XAudio2Processor); ordinal 1 in the export table of the game's xaudio2_9redist.dll
+
+[xinput9_1_0.dll]
+u32 XInputSetState(u32, ptr)  # dynamic: DWORD XInputSetState(DWORD dwUserIndex, XINPUT_VIBRATION *pVibration)

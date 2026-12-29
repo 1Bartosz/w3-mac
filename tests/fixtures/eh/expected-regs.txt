@@ -1,0 +1,24 @@
+eh: regs
+r1 C++ catch, values live across the call
+  caught 12
+  after ints c83fb72ea61d945 123456789ab6745 123456789abcdfc 91a2b3c4d5e6f 13579be02468acdf 123456789abcddc 91a2b3c4d5e6f78 123456789abcdef
+  after floats 26.2500 24.2500 -23.7500 33.7500 36.2500 32.2500 -31.7500 43.7500 38.2500 48.7500
+r2 __except, values live across the call
+  caught 1
+  after ints 2ea61d950c83fb47 123456789abdfdb 123456789abce1a 2468acf13579b 3579be02468acee1 123456789abcdba 123456789abcdef0 123456789abcdef
+  after floats 73.7500 62.2500 -65.7500 88.7500 91.2500 80.2500 -81.7500 111.2500 98.2500 126.2500
+r3 the same catch a hundred times, values change between the throws
+  caught 100 ints cff9b3de5a6fe707 df47c5d11faacace 3f7371f47e0f6da3 6c7585da21bac2d4 floats 2.0000 201.5000 782.0000 -4834.8125
+r4 the caller's registers through a catch in the callee
+  caught 31 32
+  after ints 7530eca8641fdb29 123456789ab8ece 123456789abce5a 91a2b3c4d5e6 7c048d159e26aec3 123456789abcd7e 2468acf13579bde0 123456789abcdef
+  after floats 158.7500 132.2500 -135.7500 173.7500 186.2500 152.2500 -155.7500 203.7500 168.2500 216.2500
+r5 the caller's registers through an __except in the callee
+  caught 30 31
+  after ints cba987654320fe1d 123456789ab4a8a 123456789abcea4 2468acf13579 d950c83fb72ea551 123456789abcd2e 48d159e26af37bc0 123456789abcdff
+  after floats 246.2500 200.2500 -209.7500 278.7500 283.7500 230.2500 -231.7500 298.7500 242.2500 313.7500
+r6 C __except whose continuation reads nonvolatile registers
+  one 7f6e5d4c3b2a18a 7f6e5d4c3b2a18a two 1fdb97530eca82cd 1fdb97530eca82cd four b64d6f083e46e29 b64d6f083e46e29
+r7 hand-written __except: every nonvolatile register read back in the continuation
+  through churn e6f429d580573c7b, only the raise 2e7809d5b46a108f
+eh: end

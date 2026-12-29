@@ -1,0 +1,25 @@
+rt: start
+tls callback process attach: 1
+tls_var main: 0x1001, tls_zero main: 0x0
+TlsAlloc: ok, initial 0x0
+FlsAlloc: ok, initial 0x0
+CreateThread: ok
+WaitForSingleObject: 0x0
+exit code: 42
+tls callback thread attach: 1, saw 0x1000, thread detach: 1
+tls_var worker: 0x1002, tls_zero worker: 0x0
+tls_var main after: 0x3000, tls_zero main after: 5
+TlsGetValue worker before: 0x0, main after: 0xa1
+FlsGetValue worker before: 0x0, main after: 0xf1
+fls destructor after thread exit: 1 call(s), value 0xf2
+fls destructor after FlsFree: 2 call(s), value 0xf1
+w3_mix6: 14030537/2, bits 0x415ac2d920000000
+w3_call5: 4671397540
+callback5 args: 11 25/2 13 57/4 15
+GetModuleHandleW(NULL): MZ ok, PE ok, machine 0x8664, optional magic 0x20b, entry ok
+GetProcAddress(own, rt_exported): ok, returns 43
+GetProcAddress(w3test.dll, w3_mix6): ok, returns 4020312/4
+GetProcAddress(w3test.dll, missing): 0x0
+cpu: sse4.2 fma osxsave avx f16c bmi1 avx2 bmi2 erms lzcnt, xcr0 & 0xe7: 0x7
+unknown call: skipped
+rt: end

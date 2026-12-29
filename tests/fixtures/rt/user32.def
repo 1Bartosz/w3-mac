@@ -1,0 +1,15 @@
+; Import library for win.exe: user32 functions used by the window section.
+LIBRARY user32.dll
+EXPORTS
+    AdjustWindowRect
+    CreateWindowExW
+    DestroyWindow
+    GetClientRect
+    GetDesktopWindow
+    GetSystemMetrics
+    PeekMessageW
+    PostMessageW
+    RegisterClassExW
+    DefWindowProcW
+    GetWindowRect
+    PostQuitMessage

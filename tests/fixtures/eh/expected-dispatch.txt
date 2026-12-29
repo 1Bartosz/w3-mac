@@ -1,0 +1,39 @@
+eh: dispatch
+d1 filter continues execution
+  filter: code e0000001 flags 128 params 3 [11 2222 333333] address==rip 1
+  back after RaiseException, sink 1
+d2 through 5 frames without a handler
+  outer filter: code e0000002 flags 128 params 3 [11 2222 333333] address==rip 1
+  back, value 16, filter calls 1
+d3 filters from the inside out
+  inner filter: code e0000003 flags 128 params 3 [11 2222 333333] address==rip 1
+  middle filter: code e0000003 flags 128 params 3 [11 2222 333333] address==rip 1
+  outer filter: code e0000003 flags 128 params 3 [11 2222 333333] address==rip 1
+  back in inner
+  back in outer
+d4 vectored handlers
+  handles 1 1
+  vectored b: code e0000004 flags 128 params 3 [11 2222 333333] address==rip 1
+  vectored a: code e0000004 flags 128 params 3 [11 2222 333333] address==rip 1
+  back after the vectored continue
+  vectored b: code e0000005 flags 128 params 3 [11 2222 333333] address==rip 1
+  vectored a: code e0000005 flags 128 params 3 [11 2222 333333] address==rip 1
+  frame filter: code e0000005 flags 128 params 3 [11 2222 333333] address==rip 1
+  back after the frame filter
+  remove b 1, again 0
+  vectored a: code e0000004 flags 128 params 3 [11 2222 333333] address==rip 1
+  remove a 1
+d5 argument counts
+  0 given, 0 seen, code e0000006
+  1 given, 1 seen, code e0000006
+  15 given, 15 seen, code e0000006
+  16 given, 15 seen, code e0000006
+  20 given, 15 seen, code e0000006
+  null array: 0 seen
+  flags filter: code e0000008 flags 128 params 0 [0 0 0] address==rip 1
+d6 MXCSR from the context
+  neither changed: mxcsr 1f80, 1/3 = 3eaaaaab
+  MxCsr changed: mxcsr 3f80, 1/3 = 3eaaaaaa
+  FltSave.MxCsr changed: mxcsr 1f80, 1/3 = 3eaaaaab
+  both changed: mxcsr 3f80, 1/3 = 3eaaaaaa
+eh: end

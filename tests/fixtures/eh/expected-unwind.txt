@@ -1,0 +1,52 @@
+eh: unwind
+u1 throw int, catch int
+  caught 42
+u2 through frames with destructors
+  make outer
+  make middle 2
+  make middle 1
+  make thrower
+  drop thrower
+  drop middle 1
+  drop middle 2
+  drop outer
+  caught Error 7 boom
+u3 catch (...) and rethrow
+  make thrower
+  drop thrower
+  inner catch-all, rethrow
+  outer caught 9
+u4 std::runtime_error by base class
+  caught from std
+u5 throw inside catch
+  first catch, throw 2.5
+  caught double 2.5
+u6 throw through std::sort
+  caught 3 from the comparator
+u7 __except block and __finally
+  filter: code e0000010 flags 128 params 3 [11 2222 333333] address==rip 1
+  finally, abnormal 1
+  except block, code e0000010
+u8 thread name exception
+  caught, as without a debugger
+u9 throw and catch in another thread
+  make thread local
+  make thrower
+  drop thrower
+  drop thread local
+  thread caught 11
+  thread exit 5
+u10 a thousand throws
+  sum 167499
+u11 __CxxFrameHandler3: destructors, then catch
+  make fh3 in try
+  make fh3 frame
+  make fh3 thrower
+  drop fh3 thrower
+  drop fh3 frame
+  drop fh3 in try
+  returned 41
+u12 __finally without an exception, and __leave
+  finally, abnormal 0
+  finally after __leave, abnormal 0
+eh: end

@@ -1,0 +1,6 @@
+# Signatures of w3test.dll (tests/fixtures/rt/w3test.c) for recomp/thunks.py; the host side is
+# tests/runtime/rt_host.c. Added to host/win32.sigs by recomp/generate.py --sigs.
+
+[w3test.dll]
+f64 w3_mix6(i32, f32, f64, i64, f32, f64)  # double w3_mix6(int a, float b, double c, long long d, float e, double f)
+i64 w3_call5(ptr, i32)  # long long w3_call5(cb5 fn, int base)

@@ -1,0 +1,40 @@
+# eh.exe: from its linker map by tools/overrides_from_map.py. RVAs of this exact file.
+c_handlers = [
+    0x5210,   # __C_specific_handler
+    0x19b40,   # __C_specific_handler_noexcept
+    0x4430,   # __GSHandlerCheck_SEH
+]
+fh4_handlers = [
+    0x6200,   # __CxxFrameHandler4
+    0x43c0,   # __GSHandlerCheck_EH4
+]
+fh3_handlers = [
+    0x6180,   # __CxxFrameHandler3
+    0x19a70,   # __GSHandlerCheck_EH
+]
+gs_handlers = [
+    0x41c0,   # __GSHandlerCheck
+]
+
+# __chkstk: takes the size in rax and keeps every register.
+chkstk = 0x19af0
+
+[[no_return]]
+rva = 0x5150
+name = "_CxxThrowException"
+reason = "ends in RaiseException(0xe06d7363)"
+
+[[no_return]]
+rva = 0xcaec
+name = "_exit"
+reason = "ends the process"
+
+[[no_return]]
+rva = 0xd360
+name = "abort"
+reason = "ends the process"
+
+[[no_return]]
+rva = 0x64e0
+name = "__std_terminate"
+reason = "calls terminate, which ends the process"

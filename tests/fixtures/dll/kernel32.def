@@ -1,0 +1,23 @@
+; Import library for two.exe and guest.dll: only the kernel32 functions they call, under their real names.
+LIBRARY kernel32.dll
+EXPORTS
+    CreateThread
+    ExitProcess
+    FreeLibrary
+    GetCurrentThreadId
+    GetModuleFileNameW
+    GetModuleHandleExW
+    GetModuleHandleW
+    GetProcAddress
+    GetStdHandle
+    InitializeSListHead
+    InterlockedFlushSList
+    InterlockedPopEntrySList
+    InterlockedPushEntrySList
+    LoadLibraryA
+    RaiseException
+    RtlLookupFunctionEntry
+    RtlPcToFileHeader
+    Sleep
+    WaitForSingleObject
+    WriteFile

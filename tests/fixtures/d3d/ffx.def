@@ -1,0 +1,7 @@
+; FidelityFX's functions d3d.exe uses, by the name of the game's library (host/w3win/absent.c answers them)
+LIBRARY amd_fidelityfx_loader_dx12.dll
+EXPORTS
+ffxConfigure
+ffxCreateContext
+ffxDestroyContext
+ffxDispatch

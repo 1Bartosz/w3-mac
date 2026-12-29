@@ -1,0 +1,77 @@
+# witcher3.exe, W3 PC 5.02 DX12. Only facts the tools cannot derive; addresses are RVAs of this
+# exact file (the file name is its SHA-256). Read by tools/f2_compare.py and tools/jump_tables.py.
+# Carried over from the file of 5.01 by tools/port_overrides.py: each function has the same code here, but the
+# LZ4 decompressor. The handlers agree with the unwind data (how many functions use each).
+
+# C handlers whose unwind data is a SCOPE_TABLE: source of the __except entry points.
+c_handlers = [
+    0x1a94158,  # __C_specific_handler (77 functions; calls the filter through rax, then RtlUnwindEx)
+    0x1b7a484,  # __C_specific_handler_noexcept (19)
+    0x1b78160,  # __GSHandlerCheck_SEH (2)
+]
+
+# C++ handlers whose handler data starts with the RVA of a FuncInfo (recomp/eh.py).
+fh4_handlers = [
+    0x1a9350c,  # __CxxFrameHandler4 (3,456 functions)
+    0x1a5bdb0,  # __GSHandlerCheck_EH4 (3,376; calls 0x1a9350c)
+]
+fh3_handlers = [
+    0x1a93484,  # __CxxFrameHandler3 (12)
+    0x1b782bc,  # __GSHandlerCheck_EH (5; calls 0x1a93484)
+]
+
+# Handlers that only check the GS cookie and never catch.
+gs_handlers = [
+    0x1a5bd30,  # __GSHandlerCheck (1,458)
+]
+
+# __chkstk: takes the size in rax and keeps every register.
+chkstk = 0x1a5be40
+
+# Functions the runtime replaces: they touch the native stack or registers directly.
+[[host_function]]
+rva = 0x28e2ae0
+name = "longjmp"
+reason = "restores rsp and nonvolatiles from a jmp_buf and ends in jmp rdx; the CRT's longjmp tail-jumps here"
+
+# Functions that never come back to their caller, where the code alone does not show it.
+[[no_return]]
+rva = 0x1a94418
+name = "_CxxThrowException"
+reason = "ends in RaiseException(0xe06d7363); the epilogue after it is never reached"
+
+[[no_return]]
+rva = 0x1aba5d0
+name = "_exit"
+reason = "jumps to the CRT's common exit with return_mode 0, which ends the process"
+
+[[no_return]]
+rva = 0x1a83da0
+name = "_com_issue_error"
+reason = "jumps through a pointer to _com_raise_error, which throws"
+
+# strcat (hand-written CRT assembly, .pdata 0x28e3be0-0x28e3c70) finds the end of its destination,
+# then jumps to 0x28e3c83 in strcpy (0x28e3c80-0x28e3d37), past strcpy's `mov r11, rcx`: r11 keeps
+# strcat's destination for the return value. 9 jumps; without this each is a [RED] "not a function".
+[[shared_tail]]
+function = 0x28e3be0
+start = 0x28e3c83
+end = 0x28e3d37
+why = "strcat goes on in strcpy"
+
+# memcpy (hand-written assembly with AVX): up to 32 bytes it needs a few general registers and two
+# vectors, the rest loads twelve vector registers at its entry. Cut in two, a short copy does not pay
+# for the long one.
+[[split]]
+function = 0x28e2db0
+at = 0x28e2eed
+
+# Functions whose loads and stores need no x86 order among themselves; towards other functions the order stays
+# (Lifter.weak). Only for code outside the compiler's volatile metadata (recomp/volatile_metadata.py).
+
+# The LZ4 decompressor, the worst case of ordered memory. 5.02 has LZ4_decompress_safe, which holds each read and
+# write to the ends of both blocks, where 5.01 has LZ4_decompress_fast. The reasons are
+# read from its code: it touches only the caller's two
+# blocks, a constant table and its stack, and calls only memcpy; no lock, fence, xchg with memory or call through a pointer.
+[[weak_order]]
+function = 0x60b0

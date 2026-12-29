@@ -1,0 +1,34 @@
+# PhysX3Common_x64.dll, W3 PC 5.02 DX12, the same code as in 5.01 (PhysX 3.3.0.0, linked with witcher3.exe into one library by
+# recomp/generate.py --module). Addresses are RVAs of this exact file (the file name is its SHA-256).
+# The handlers are the exe's CRT functions again: the same instructions as at the addresses named in
+# the exe's file, with calls and rip-relative displacements left out of the comparison.
+
+# C handlers whose unwind data is a SCOPE_TABLE: source of the __except entry points.
+c_handlers = [
+    0x125a60,  # __C_specific_handler (66 functions)
+    0x187948,  # __C_specific_handler_noexcept (6)
+    0x187490,  # __GSHandlerCheck_SEH (1)
+]
+
+# C++ handlers whose handler data starts with the RVA of a FuncInfo (recomp/eh.py).
+fh4_handlers = [
+    0x1316ac,  # __CxxFrameHandler4 (1)
+]
+fh3_handlers = [
+    0x131624,  # __CxxFrameHandler3 (32)
+    0x187518,  # __GSHandlerCheck_EH (19; calls 0x131624)
+]
+
+# Handlers that only check the GS cookie and never catch.
+gs_handlers = [
+    0x1873dc,  # __GSHandlerCheck (71)
+]
+
+# __chkstk: takes the size in rax and keeps every register.
+chkstk = 0x123150
+
+# Functions that never come back to their caller, where the code alone does not show it.
+[[no_return]]
+rva = 0x126114
+name = "_CxxThrowException"
+reason = "ends in RaiseException(0xe06d7363); the epilogue after it is never reached"
