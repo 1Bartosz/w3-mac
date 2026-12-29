@@ -202,7 +202,8 @@ def installer(work: Path) -> bool:
     d = work / "installer"
     shutil.rmtree(d, ignore_errors=True)
     (d / "port/tools").mkdir(parents=True)
-    shutil.copy2(ROOT / "installer/install.py", d / "port/install.py")
+    for x in ("install.py", "unpack.py"):
+        shutil.copy2(ROOT / "installer" / x, d / "port" / x)
     shutil.copy2(ROOT / "tools/app.py", d / "port/tools/app.py")
     spec = importlib.util.spec_from_file_location("install", d / "port/install.py")
     install = importlib.util.module_from_spec(spec)
@@ -210,7 +211,8 @@ def installer(work: Path) -> bool:
 
     def refused(*a) -> bool:
         try:
-            install.check(*a)
+            install.place(a[1])
+            install.versions(a[0], a[2])
         except install.Wrong:
             return True
         return False

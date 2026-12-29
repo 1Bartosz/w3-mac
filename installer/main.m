@@ -1,10 +1,11 @@
 // The window of the installer: asks for the game's folder and shows how installer/install.py gets on.
-//   installer --run <game> <application>   the same work without a window, for tests
+//   installer --run <game> <application> [<folder to unpack to> <language>]   the same work without a window, for tests
+// The game is its folder, or the offline installer from GOG (setup_….exe with its .bin files), which is unpacked first.
 #import <AppKit/AppKit.h>
 
 static NSString *say(NSString *en, NSString *pl) { return [NSLocale.preferredLanguages.firstObject hasPrefix:@"pl"] ? pl : en; }
 
-static NSTask *work(NSString *game, NSString *out) {
+static NSTask *work(NSString *game, NSString *out, NSString *to, NSString *language) {
     NSString *r = NSBundle.mainBundle.resourcePath;
     NSDictionary *info = NSBundle.mainBundle.infoDictionary;
     NSTask *t = [NSTask new];
@@ -12,12 +13,32 @@ static NSTask *work(NSString *game, NSString *out) {
     // -I and -B: nothing of the user's own Python, and no files written into the application
     t.arguments = @[@"-I", @"-B", @"-u", [r stringByAppendingPathComponent:@"port/install.py"], @"--game", game, @"--out", out,
                     @"--exe", info[@"W3ExeSHA256"], @"--dll", info[@"W3DllSHA256"]];
+    if (to) t.arguments = [t.arguments arrayByAddingObjectsFromArray:@[@"--to", to, @"--language", language]];
     t.environment = @{@"HOME": NSHomeDirectory(), @"PATH": @"/usr/bin:/bin:/usr/sbin:/sbin", @"TMPDIR": NSTemporaryDirectory(),
                       @"LANG": @"en_US.UTF-8", @"W3_LANG": say(@"en", @"pl")};
     return t;
 }
 
-@interface Installer : NSObject <NSApplicationDelegate, NSWindowDelegate>
+// The folder of the game that <path> is, or nil.
+static NSString *installed(NSString *path) {
+    return [NSFileManager.defaultManager fileExistsAtPath:[path stringByAppendingPathComponent:@"bin/x64_dx12/witcher3.exe"]] ? path : nil;
+}
+
+// The offline installer from GOG that <path> is or has in it, or nil: an exe with its first .bin beside it.
+static NSString *setup(NSString *path) {
+    NSFileManager *m = NSFileManager.defaultManager;
+    BOOL folder = NO;
+    if (![m fileExistsAtPath:path isDirectory:&folder]) return nil;
+    NSMutableArray *found = [NSMutableArray new];
+    for (NSString *x in folder ? [m contentsOfDirectoryAtPath:path error:nil] : @[@""]) {
+        NSString *exe = folder ? [path stringByAppendingPathComponent:x] : path;
+        if ([exe.pathExtension.lowercaseString isEqual:@"exe"] && ![x hasPrefix:@"."] &&
+            [m fileExistsAtPath:[exe.stringByDeletingPathExtension stringByAppendingString:@"-1.bin"]]) [found addObject:exe];
+    }
+    return found.count == 1 ? found[0] : nil;
+}
+
+@interface Installer : NSObject <NSApplicationDelegate, NSWindowDelegate, NSOpenSavePanelDelegate>
 @end
 
 @implementation Installer {
@@ -25,7 +46,7 @@ static NSTask *work(NSString *game, NSString *out) {
     NSTextField *folder, *status;
     NSProgressIndicator *bar;
     NSButton *choose, *go;
-    NSString *game, *out, *wrong;
+    NSString *game, *out, *to, *language, *wrong;
     NSTask *task;
     NSMutableData *rest;
     NSFileHandle *log;
@@ -53,10 +74,10 @@ static NSTask *work(NSString *game, NSString *out) {
     title.font = [NSFont boldSystemFontOfSize:22];
     NSTextField *about = [self text:[NSString stringWithFormat:say(
         @"An unofficial project, not connected with CD PROJEKT RED.\n\nThe installer makes the game's application from your own copy of version 5.02 from GOG. It takes a few minutes and up to 4 GB of space, most "
-        "of which is free again at the end. The game's files stay where they are and are not changed.\n\nThe application goes to %@.",
+        "of which is free again at the end.\n\nThe files downloaded from GOG (setup_….exe and .bin) are unpacked first; that takes 65 to 100 GB more. Your files are not changed.\n\nThe application goes to %@.",
         @"Projekt nieoficjalny, niezwiązany z CD PROJEKT RED.\n\nInstalator zbuduje aplikację z Twojej kopii gry w wersji 5.02 z GOG. Zajmie to kilka minut i do 4 GB miejsca, które potem w większości się "
-        "zwolni. Pliki gry zostają tam, gdzie są, i nie są zmieniane.\n\nAplikacja trafi do %@."), out.stringByDeletingLastPathComponent] size:13];
-    folder = [self text:say(@"Choose the folder of the game: the one with \"bin\" and \"content\".", @"Wskaż folder gry: ten, w którym są „bin” i „content”.") size:13];
+        "zwolni.\n\nPliki pobrane z GOG (setup_….exe i .bin) najpierw rozpakuje, na co potrzeba jeszcze od 65 do 100 GB. Twoje pliki nie są zmieniane.\n\nAplikacja trafi do %@."), out.stringByDeletingLastPathComponent] size:13];
+    folder = [self text:say(@"Choose the folder with the files downloaded from GOG, or the folder of an installed game.", @"Wskaż folder z plikami pobranymi z GOG albo folder zainstalowanej gry.") size:13];
     status = [self text:@"" size:12];
     status.textColor = NSColor.secondaryLabelColor;
     bar = [NSProgressIndicator new];
@@ -104,13 +125,48 @@ static NSTask *work(NSString *game, NSString *out) {
 - (void)choose:(id)sender {
     NSOpenPanel *p = [NSOpenPanel openPanel];
     p.canChooseDirectories = YES;
-    p.canChooseFiles = NO;
+    p.canChooseFiles = YES;
+    p.delegate = self;
+    p.message = say(@"The folder with setup_….exe and the .bin files from GOG, or the folder of the game with \"bin\" and \"content\"",
+                    @"Folder z plikami setup_….exe i .bin z GOG albo folder gry, w którym są „bin” i „content”");
     if ([p runModal] != NSModalResponseOK) return;
-    game = p.URL.path;
-    BOOL ok = [NSFileManager.defaultManager fileExistsAtPath:[game stringByAppendingPathComponent:@"bin/x64_dx12/witcher3.exe"]];
-    folder.stringValue = game;
-    status.stringValue = ok ? @"" : say(@"There is no bin/x64_dx12/witcher3.exe in this folder.", @"W tym folderze nie ma pliku bin/x64_dx12/witcher3.exe.");
-    go.enabled = ok;
+    NSString *path = p.URL.path, *exe = nil;
+    game = installed(path);
+    to = language = nil;
+    if (!game && (exe = setup(path)) && [self place]) game = exe;
+    folder.stringValue = !game ? path : to ? [NSString stringWithFormat:@"%@\n→ %@", game.lastPathComponent, to] : game;
+    status.stringValue = game || exe ? @"" : say(@"There is neither the game (bin/x64_dx12/witcher3.exe) nor one setup_….exe with its .bin files here. All files from GOG have to be in one folder, with their names unchanged.",
+                                                @"Nie ma tu ani gry (bin/x64_dx12/witcher3.exe), ani jednego setup_….exe z plikami .bin. Wszystkie pliki z GOG muszą być w jednym folderze i mieć niezmienione nazwy.");
+    go.enabled = game != nil;
+}
+
+- (BOOL)panel:(id)p shouldEnableURL:(NSURL *)u { return u.hasDirectoryPath || [u.pathExtension.lowercaseString isEqual:@"exe"]; }
+
+// Asks where to unpack the game and in which languages.
+- (BOOL)place {
+    NSArray *tags = @[@"en-US", @"de-DE", @"fr-FR", @"ja-JP", @"ko-KR", @"pl-PL", @"pt-BR", @"ru-RU", @"zh-Hans", @"all"];
+    NSPopUpButton *list = [NSPopUpButton new];
+    for (NSString *t in tags) {
+        NSString *name = [NSLocale.currentLocale localizedStringForLocaleIdentifier:t];
+        [list addItemWithTitle:[t isEqual:@"en-US"] ? say(@"English only (65 GB)", @"Tylko angielski (65 GB)") : [t isEqual:@"all"] ? say(@"All languages (100 GB)", @"Wszystkie języki (100 GB)")
+                               : [NSString stringWithFormat:say(@"English and %@ (69 GB)", @"Angielski i %@ (69 GB)"), name]];
+        if ([NSLocale.preferredLanguages.firstObject hasPrefix:[t componentsSeparatedByString:@"-"][0]]) [list selectItemAtIndex:list.numberOfItems - 1];
+    }
+    NSStackView *row = [NSStackView stackViewWithViews:@[[NSTextField labelWithString:say(@"Languages of the game:", @"Języki gry:")], list]];
+    row.edgeInsets = NSEdgeInsetsMake(10, 20, 10, 20);
+    row.frame = (NSRect){.size = row.fittingSize};
+    NSOpenPanel *p = [NSOpenPanel openPanel];
+    p.canChooseDirectories = p.canCreateDirectories = YES;
+    p.canChooseFiles = NO;
+    p.directoryURL = [NSURL fileURLWithPath:NSHomeDirectory()];
+    p.message = say(@"Where to unpack the game? It gets a folder \"The Witcher 3\" there, which has to stay.", @"Gdzie rozpakować grę? Powstanie tam folder „The Witcher 3”, który musi zostać na miejscu.");
+    p.prompt = say(@"Unpack here", @"Rozpakuj tutaj");
+    p.accessoryView = row;
+    p.accessoryViewDisclosed = YES;
+    if ([p runModal] != NSModalResponseOK) return NO;
+    to = [p.URL.path stringByAppendingPathComponent:@"The Witcher 3"];
+    language = tags[list.indexOfSelectedItem];
+    return YES;
 }
 
 - (void)line:(NSString *)s {
@@ -136,7 +192,7 @@ static NSTask *work(NSString *game, NSString *out) {
     choose.enabled = go.enabled = NO;
     bar.hidden = NO;
     awake = [NSProcessInfo.processInfo beginActivityWithOptions:NSActivityUserInitiated reason:@"building"];
-    task = work(game, out);
+    task = work(game, out, to, language);
     NSPipe *pipe = [NSPipe pipe];
     task.standardOutput = task.standardError = pipe;
     dispatch_queue_t main = dispatch_get_main_queue();
@@ -168,7 +224,8 @@ static NSTask *work(NSString *game, NSString *out) {
     [NSProcessInfo.processInfo endActivity:awake];
     go.enabled = YES;
     if (done) {
-        status.stringValue = say(@"Done. You can delete the installer.", @"Gotowe. Instalator możesz usunąć.");
+        status.stringValue = to ? say(@"Done. You can delete the installer and the files downloaded from GOG.", @"Gotowe. Możesz usunąć instalator i pliki pobrane z GOG.")
+                                : say(@"Done. You can delete the installer.", @"Gotowe. Instalator możesz usunąć.");
         go.title = say(@"Start the game", @"Uruchom grę");
         return;
     }
@@ -180,10 +237,10 @@ static NSTask *work(NSString *game, NSString *out) {
 
 int main(int argc, char **argv) {
     @autoreleasepool {
-        if (argc == 4 && !strcmp(argv[1], "--run")) {
+        if ((argc == 4 || argc == 6) && !strcmp(argv[1], "--run")) {
             NSString *game = [NSURL fileURLWithPath:@(argv[2])].path, *out = [NSURL fileURLWithPath:@(argv[3])].path;
             chdir("/");
-            NSTask *t = work(game, out);
+            NSTask *t = work(game, out, argc == 6 ? [NSURL fileURLWithPath:@(argv[4])].path : nil, argc == 6 ? @(argv[5]) : nil);
             NSError *e = nil;
             if (![t launchAndReturnError:&e]) { fprintf(stderr, "!%s\n", e.localizedDescription.UTF8String); return 1; }
             [t waitUntilExit];

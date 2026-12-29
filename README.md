@@ -38,13 +38,14 @@ A setting "60 FPS" in the game's own menu does less work per frame and adds fram
 | `witcher3.exe` | `6d0d60127b4fdd9b06d7f4027350bcb2386c1d4b3369424bb41b5510ed5fa534` |
 | `PhysX3Common_x64.dll` | `89b0067b6e85fcf02c89cdeeb3de21a5fcbb8598e38e5b7e2655f316a6074091` |
 
-The game installs only on Windows. Copy its folder from there, or unpack the offline installer on the Mac with
-`innoextract --gog`.
+The offline installer that GOG gives to download is enough: `setup_….exe` with its `.bin` files. The installer below unpacks it;
+without the installer, `python3 installer/unpack.py <setup.exe> <folder>` does. A folder copied from Windows works too.
 
 ## Installing
 
 The installer in [Releases](../../releases) builds the application on your Mac from your own copy of the game, without Xcode or
-Homebrew. It takes about 3 to 4 minutes on an M5 and needs 4 GB of free space. [installer/README.md](installer/README.md) has the steps.
+Homebrew. It takes the files as downloaded from GOG or an installed game. The building takes 3 to 4 minutes on an M5 and
+needs 4 GB of free space, besides 65 to 100 GB for the unpacked game. [installer/README.md](installer/README.md) has the steps.
 
 It was tried only on the Mac that it was made on, cut off from every developer tool and with an empty home folder.
 **If you have another Mac or an older macOS, please [say how it went](../../issues/new/choose)**, also when it works.

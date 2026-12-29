@@ -154,8 +154,8 @@ def recompiler(to: Path, survey: Path, sha: list[str]) -> None:
         (to / x).mkdir(parents=True, exist_ok=True)
     for x in (ROOT / "recomp").glob("*.py"):
         shutil.copy2(x, to / "recomp" / x.name)
-    for x in ("tools/app.py", "tools/pe.py", "runtime/ctx.h", "runtime/w3rt.h", "host/win32.sigs", "installer/install.py"):
-        shutil.copy2(ROOT / x, to / ("install.py" if x.startswith("installer") else x))
+    for x in ("tools/app.py", "tools/pe.py", "runtime/ctx.h", "runtime/w3rt.h", "host/win32.sigs", "installer/install.py", "installer/unpack.py"):
+        shutil.copy2(ROOT / x, to / x.removeprefix("installer/"))
     for s in sha:
         for x in (f"recomp/overrides/{s}.toml", f"host/sigs/{s}.sigs"):
             if (ROOT / x).exists():
@@ -163,6 +163,14 @@ def recompiler(to: Path, survey: Path, sha: list[str]) -> None:
     for n in NAMES:
         for k in ("bodies", "entries", "jump-tables"):
             shutil.copy2(survey / f"{n}.{k}.tsv", to / "survey")
+
+
+def icon(to: Path, scratch: Path) -> None:
+    pictures = scratch / "icon.iconset"
+    pictures.mkdir()
+    run("clang", "-fobjc-arc", ROOT / "installer/icon.m", "-framework", "AppKit", "-o", scratch / "icon")
+    run(scratch / "icon", pictures)
+    run("iconutil", "-c", "icns", pictures, "-o", to)
 
 
 def main() -> int:
@@ -190,8 +198,9 @@ def main() -> int:
         recompiler(res / "port", a.survey.expanduser(), [port.name, a.dll])
         run(sys.executable, ROOT / "tools/app.py", port, "--mullion", a.mullion, "--out", res / "Witcher 3.app", "--empty")
         run("clang", MACOS, "-O2", "-fobjc-arc", ROOT / "installer/main.m", "-framework", "AppKit", "-o", c / "MacOS/installer")
+        icon(res / "icon.icns", Path(d))
         (c / "Info.plist").write_bytes(plistlib.dumps({
-            "CFBundleName": out.stem, "CFBundleIdentifier": "local.w3.installer", "CFBundleExecutable": "installer", "CFBundlePackageType": "APPL",
+            "CFBundleName": out.stem, "CFBundleIdentifier": "local.w3.installer", "CFBundleExecutable": "installer", "CFBundleIconFile": "icon", "CFBundlePackageType": "APPL",
             "CFBundleInfoDictionaryVersion": "6.0", "CFBundleShortVersionString": "5.02", "CFBundleVersion": "1", "CFBundleDevelopmentRegion": "en",
             "CFBundleLocalizations": ["en", "pl"], "LSMinimumSystemVersion": macos, "NSHighResolutionCapable": True, "W3Installer": True,
             "W3ExeSHA256": port.name, "W3DllSHA256": a.dll}))

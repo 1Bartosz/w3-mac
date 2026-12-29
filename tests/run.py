@@ -68,6 +68,7 @@ def tests(a) -> list[Test]:
              needs=(GAME, *names), note=f"only shards {a.shards} of 0-560 (--shards)"),
         Test("warnings", "runtime", uv("test_warnings.py", "runtime"), 300, 4),
         Test("runtime", "runtime", uv("test_runtime.py"), 900, 8, needs=(clang,)),
+        Test("unpack", "runtime", uv("test_unpack.py"), 120, 2),
         Test("sigbus", "runtime memory", uv("test_sigbus.py"), 180, 2),
         Test("thunks", "runtime", uv("test_thunks.py", "--exe", GAME), 300, 3, needs=(GAME,)),
         Test("eh", "runtime", uv("test_eh.py"), 900, 8, needs=(WORK / "bin/eh-fixture/eh.exe",)),
