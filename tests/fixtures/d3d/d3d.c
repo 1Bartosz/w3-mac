@@ -3,7 +3,7 @@
 // the sample's frames it checks what the sample does not use: the object of the game in the library's hands,
 // structures by value and returned ones, float and stack arguments, strings, arrays, pipeline streams and
 // shared event handles. Each check prints a line ending in OK or WRONG. No CRT (build.sh), so it has its own printf.
-#include "../../../gfx/triangle/triangle.c"
+#include "triangle.c"
 #include <stdarg.h>
 
 // ---- the little of a CRT the sample needs
@@ -327,7 +327,7 @@ static void depth(void) {
   const float *z;
   TRY(ID3D12Resource_Map(readback, 0, NULL, (void **)&z));
   check(fabsf(z[0] - (N - 1) / (float)N) < 1e-6f && z[SIDE / 2] == 0.75f && z[(SIDE - 1) * PITCH / 4 + SIDE - 1] == 0.75f,
-        "float i argumenty ze stosu");
+        "float and stack arguments");
   CloseHandle(done);
   for (int i = 0; i < N; i++) ID3D12Resource_Release(t[i]);
   ID3D12Fence_Release(fence), ID3D12GraphicsCommandList_Release(work), ID3D12CommandAllocator_Release(allocator);

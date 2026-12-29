@@ -6,7 +6,7 @@ set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 out=${1:?usage: build.sh <out dir>}
 mkdir -p "$out"
-python3 "$here/../../../gfx/triangle/shaders.py" "$out/shaders.h"
+python3 "$here/shaders.py" "$out/shaders.h"
 x86_64-w64-mingw32-dlltool -d "$here/ffx.def" -l "$out/libffx.a"
 x86_64-w64-mingw32-gcc -std=gnu17 -O2 -w -ffreestanding -fno-builtin -fno-stack-protector -fno-jump-tables -fno-tree-vectorize -DWIDL_EXPLICIT_AGGREGATE_RETURNS \
     -D__USE_MINGW_ANSI_STDIO=0 -I"$out" "$here/d3d.c" -nostdlib -Wl,--no-insert-timestamp,--dynamicbase,--subsystem,console,-e,entry \

@@ -160,12 +160,12 @@ def main() -> int:
     print(f"{'PASS' if ok else 'FAIL'} d3d.exe on Mullion: {sum(x.endswith(' OK') for x in text.splitlines())} checks" if ok else "FAIL d3d.exe\n" + text + err)
     print("".join(f"     {x}\n" for x in text.splitlines() if x.startswith("measured")), end="")
     good &= ok
-    one = "kolejki kopiowania: jedna\n" in text
+    one = "copy queues: one\n" in text
     print("PASS its copy queues are the main queue" if one else "FAIL its copy queues are not the main queue")
     good &= one
 
     ok, text, err = run(w3run, exe, W3_DIRECT_CONSTANTS="0", W3_COPY_ON_MAIN="0")
-    ok &= "kolejki kopiowania: dwie\n" in text
+    ok &= "copy queues: two\n" in text
     print("PASS d3d.exe with the copies of its constants and queues of its own" if ok else "FAIL d3d.exe with W3_DIRECT_CONSTANTS=0 W3_COPY_ON_MAIN=0\n" + text + err)
     print("".join(f"     {x}\n" for x in text.splitlines() if x.startswith("measured: SetGraphicsRootConst")), end="")
     good &= ok
