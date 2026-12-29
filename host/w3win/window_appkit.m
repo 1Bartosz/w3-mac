@@ -197,6 +197,17 @@ static NSWindowStyleMask mask_of(unsigned style) {
          | (style & WS_THICKFRAME ? NSWindowStyleMaskResizable : 0);
 }
 
+// The game's full screen is a window without a title over the whole screen. macOS draws the menu bar and the Dock over
+// it, as over any window, unless the application asks to hide them; it does so only while that one is active.
+static void screen_state(void) {  // main thread
+    if (!app_ready) return;
+    BOOL full = NO;
+    for (NSWindow *w in NSApp.windows)
+        full |= [w isKindOfClass:W3Window.class] && w.visible && w.styleMask == NSWindowStyleMaskBorderless && w.screen && NSContainsRect(w.frame, w.screen.frame);
+    const NSApplicationPresentationOptions want = full ? NSApplicationPresentationHideDock | NSApplicationPresentationHideMenuBar : NSApplicationPresentationDefault;
+    if (NSApp.presentationOptions != want) NSApp.presentationOptions = want;
+}
+
 int w3_appkit_active(void) { return NSApp.active; }  // any thread: a flag of its own
 
 // The client rectangle, in Windows pixels, and the frame of the style
@@ -208,6 +219,7 @@ void w3_appkit_set_frame(void *nswindow, int x, int y, int w, int h, unsigned st
         if (win.styleMask != mask_of(style)) win.styleMask = mask_of(style);
         [win setFrame:[win frameRectForContentRect:NSMakeRect(x / s, top - (y + h) / s, w / s, h / s)] display:YES];
         moving--;
+        screen_state();
     });
 }
 
@@ -391,6 +403,7 @@ void w3_appkit_show_window(void *nswindow, int show) {
             [win orderOut:nil];
         }
         moving--;
+        screen_state();
     });
 }
 
@@ -400,6 +413,7 @@ void w3_appkit_close_window(void *nswindow) {
             NSWindow *win = (__bridge NSWindow *)nswindow;
             win.delegate = nil;
             [win close];
+            screen_state();
         }))
         return;   // no main loop: leave it, closing it from here would break AppKit
     CFBridgingRelease(nswindow);

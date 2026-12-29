@@ -26,7 +26,7 @@ with D3DMetal 3.0. MacBook Pro M5, 1920×1080, preset High, no ray tracing, no H
 - For Novigrad the numbers are of passes that ended in like places: people in the streets change the route.
 - The port had no frame longer than 100 ms, CrossOver one. The first start is slower, as Metal compiles the shaders then.
 
-A setting "60 FPS" in the game's own menu does less work per frame and adds frames in between with MetalFX.
+A setting "60 FPS" in the game's own menu does less work per frame. "MetalFX Frame Generation", a setting of its own, adds frames in between.
 
 ## What you need
 
