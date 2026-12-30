@@ -7,9 +7,9 @@
 // writes there. It does not look at the results: a swap chain refused would be a null pointer it calls, so it always
 // gets one.
 //
-// The frame between the last two is made at Present, when the picture is whole, and shown before it, both from the
-// game's own thread (IMTLDXGISwapChain::PresentBetween): as even as from a thread of its own, and the real frame is on
-// the screen 40 ms sooner. For how long each stays, and when there is none, is in pacer.hpp.
+// The frame between the last two is made at Present, when the picture is whole, and given to be shown before it
+// (IMTLDXGISwapChain::PresentBetween). Mullion shows copies of both from a thread of its own, so that the wait for the
+// screen does not hold up the game's. For how long each stays, and when there is none, is in pacer.hpp.
 //   W3_FRAMEGEN=0     none
 //   W3_FRAMEGEN=1     made and thrown away: what it costs
 //   W3_FRAMEGEN=show  shown in place of the game's frame: how it looks

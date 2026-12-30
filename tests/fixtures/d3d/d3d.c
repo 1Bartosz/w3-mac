@@ -672,6 +672,7 @@ static void frames(HWND w) {
   printf("frames: square %d from the drawn one, %d pixels\n", count ? (int)(2 * sum / count) - 2 * (LEFT + (N - 1) * STEP) - SIDE + 1 : 9999, (int)count);
   ID3D12Resource_Unmap(readback, 0, NULL);
 
+  Sleep(400);  // the last pictures wait for the screen on a thread of their own, and go with the window
   configure.enabled = 0, configure.picture = (FfxResource){0};
   struct { UINT64 type; void *next; } wait = {0x30007};
   check(ffxConfigure(&context, &configure) == 0 && ffxDispatch(&of_chain, &wait) == 0 && ffxDestroyContext(&context, NULL) == 0 && !context, "frames: end of the context");

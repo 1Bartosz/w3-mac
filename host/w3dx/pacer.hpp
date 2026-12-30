@@ -6,10 +6,10 @@
 // then takes twice that: the game waits for the screen. So from its frames alone it cannot be seen whether a shorter
 // time would do: that is tried now and then, more seldom while it fails.
 //
-// Once there are pictures between, a frame that comes too late stays for one step of the screen more, and that is all: a
-// few of them are no reason to go back to half as many pictures. On a 100 Hz monitor "Smooth" with one between makes 48
-// to 50 real frames and 96 to 100 pictures, and one frame in 15 is late. LATE is how much longer than the pictures the
-// frames may be on average.
+// A frame that comes too late stays for one step of the screen more, and that is all: on a 100 Hz monitor 40 real frames
+// make 80 pictures, not quite even, and without those between there would be 50 at best. So frames may be longer than
+// their two pictures: to begin (EARLY), and once it goes on more so (LATE), or it would go on and off at the limit. Where
+// that leaves fewer than 30 real frames, hardly at all (SPARE, SOME).
 //
 // No picture between, as with the option off,
 // - under 30 real frames a second: there is nothing even and quick enough to show (100 Hz: a frame over 20 ms would
@@ -21,7 +21,7 @@
 struct Pacer {
     static constexpr int FRAMES = 24;
     static constexpr double LONGEST = 1 / 60., COST = 0.003;  // of a picture on the screen; of making one, on the GPU
-    static constexpr double SPARE = 1.03, LATE = 1.1, SELDOM = 20;  // to begin; to go on; seconds between two tries, at most
+    static constexpr double EARLY = 1.2, LATE = 1.35, SPARE = 1.03, SOME = 1.1, SELDOM = 20;  // the last: seconds between two tries, at most
     double shortest = 0.01, step = 0.01;                      // the screen's times, seconds
     double target = 0;                                        // 0: no pictures between
 
@@ -48,7 +48,7 @@ struct Pacer {
             double t = fit(usual + COST);
             if (!worth(t)) t = fit(usual);
             if (worth(t) && now >= retry) change(t), retry = now + 4, trying = true;
-        } else if (const double t = fit(usual, LATE); !t || t > target + step / 2) {
+        } else if (const double t = fit(usual, true); !t || t > target + step / 2) {
             // a few slow frames in a row are gone from the last ones after FRAMES more: it has to last longer. What is
             // only tried and is far off is given up sooner
             if (++over < (trying && usual > 2.2 * target ? FRAMES / 3 : FRAMES + 8)) return target;
@@ -73,14 +73,15 @@ private:
     int count = 0, settle = 0, over = 0;
     bool trying = false;
 
-    // the shortest time of the screen's that frames of this length keep; 0: none
-    double fit(double frame, double spare = SPARE) const {
+    static bool quick(double t) { return 2 * t < 1 / 39.; }
+    // the shortest time of the screen's for frames of this length; 0: none. on: there are pictures between already
+    double fit(double frame, bool on = false) const {
         for (double t = shortest; t < LONGEST + 0.0002; t += step)
-            if (2 * t * spare >= frame) return t;
+            if (2 * t * (quick(t) ? on ? LATE : EARLY : on ? SOME : SPARE) >= frame) return t;
         return 0;
     }
     // Twice as many pictures for a quarter fewer real frames is a good exchange while 40 of them are left; below that
     // hardly any may go
-    bool worth(double t) const { return t && 2 * t <= base * (2 * t < 1 / 39. ? 1.35 : 1.15); }
+    bool worth(double t) const { return t && 2 * t <= base * (quick(t) ? 1.35 : 1.15); }
     void change(double t) { target = t, count = 0, settle = 3, over = 0; }  // frames on their way have the old pace
 };

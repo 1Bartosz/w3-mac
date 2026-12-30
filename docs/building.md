@@ -30,7 +30,7 @@ cmake --build llvm-build && cmake --install llvm-build
 ## 3. Mullion
 
 Our version is the branch `w3-native-next` of [1Bartosz/mullion](https://github.com/1Bartosz/mullion/tree/w3-native-next);
-this repository was built with commit `b977194c`.
+this repository was built with commit `8e60abd3`.
 
 ```bash
 mkdir -p ~/w3-work/mullion-next && cd ~/w3-work/mullion-next
