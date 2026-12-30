@@ -27,12 +27,15 @@ int main() {
     bool changed;
     Sixty s, none;
     check("found by their names", s.find((const uint8_t *)&image, sizeof image));
-    check("off as the game starts", !s.frame(changed) && !changed && values(0xbf800000, 0x7701, 0x42480000, 63));
+    check("off as the game starts", !s.frame(changed, 16) && !changed && values(0xbf800000, 0x7701, 0x42480000, 63));
     image.records[1].value = 2;
-    check("on: our values, and no byte more", s.frame(changed) && changed && values(0x41800000, 0x7700, 0, 0) && s.frame(changed) && !changed);
+    check("on: our values, and no byte more", s.frame(changed, 16) && changed && values(0x41800000, 0x7700, 0, 0) && s.frame(changed, 16) && !changed);
+    check("a lower aim while it is on", s.frame(changed, 15) && !changed && values(0x41700000, 0x7700, 0, 0));
     image.records[1].value = 1;
-    check("off again: what was there", !s.frame(changed) && changed && values(0xbf800000, 0x7701, 0x42480000, 63));
+    check("off again: what was there", !s.frame(changed, 16) && changed && values(0xbf800000, 0x7701, 0x42480000, 63));
     image.records[7].where = nullptr, image.records[1].value = 2;
-    check("one is missing: never on", !none.find((const uint8_t *)&image, sizeof image) && !none.frame(changed) && !changed);
+    check("one is missing: never on", !none.find((const uint8_t *)&image, sizeof image) && !none.frame(changed, 16) && !changed);
+    auto aim = [](double hz) { return Sixty::aim(true, 1 / hz, 1 / hz); };
+    check("the aim: 15 ms with frame generation at 100 Hz, else 16", aim(100) > 14.99f && aim(100) < 15.01f && aim(60) == 16 && aim(120) == 16 && aim(144) == 16 && Sixty::aim(false, 0.01, 0.01) == 16);
     return bad;
 }

@@ -3,7 +3,7 @@
 //   FPS       pictures on the screen in a second, with those that frame generation makes; "game" is without them
 //   ms        a frame of the game on average, and the longest
 //   the size in which the game draws, before MetalFX makes the whole picture of it
-//   generated   how many pictures a second it adds; "too slow": it is on, but the game's frames take too long for it
+//   generated   how many pictures a second it adds; "paused": it is on, but pacer.hpp lets it wait
 //   CPU, GPU  how busy they are, with every program; RAM: of the game
 //   the hottest place of the chip, which has the CPU and the GPU in it, or how macOS judges the heat
 // framegen.cpp says at each frame whether it is on. Off, there is no view: a window that is nothing but the game's
@@ -137,7 +137,7 @@ void w3win_hud(int on, double now, int w, int h, int generation) {
         if (turn++ % 4 == 0) heat = hottest();
         NSMutableString *s = [NSMutableString stringWithFormat:@" FPS %.0f   game %.0f   %.1f ms   max %.1f", fps, game, each, most];
         if (w > 0 && h > 0) [s appendFormat:@"   %d×%d", w, h];
-        [s appendString:!generation ? @"   generated: off" : added < 0.5 ? @"   generated: 0, too slow" : [NSString stringWithFormat:@"   generated: +%.0f", added]];
+        [s appendString:!generation ? @"   generated: off" : added < 0.5 ? @"   generated: paused" : [NSString stringWithFormat:@"   generated: +%.0f", added]];
         [s appendFormat:@"   CPU %.0f%%", cpu_busy()];
         const long busy = gpu_busy();
         if (busy >= 0) [s appendFormat:@"   GPU %ld%%", busy];

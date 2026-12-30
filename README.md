@@ -27,7 +27,8 @@ with D3DMetal 3.0. MacBook Pro M5, 1920×1080, preset High, no ray tracing, no H
 - The port had no frame longer than 100 ms, CrossOver one. The first start is slower, as Metal compiles the shaders then.
 
 A setting "60 FPS" in the game's own menu does less work per frame. "MetalFX Frame Generation", a setting of its own, adds frames in between.
-It pauses when the game's own frames come too slowly for even times on the screen: on a 100 Hz monitor below about 49 FPS.
+Turn on both: on a 100 Hz monitor the game then makes about 50 frames of its own and 100 are shown.
+Without "60 FPS" the added frames may not fit, and the port pauses them while they would cost more than they give.
 
 "FPS HUD" in the display menu shows the frames a second, how many of them were generated, the load of the CPU and the GPU, memory and
 the temperature of the chip. Command is a second Alt, the key of the quick dodge; so Cmd-Q does not end the game.

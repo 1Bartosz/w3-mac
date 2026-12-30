@@ -332,12 +332,19 @@ template <class Option> bool find(Option &option, const char *name) {
     if (!there && size > 64u << 20) fprintf(stderr, "[RED] w3dx: %s: not all of the game's settings for it are there\n", name);
     return there;
 }
+bool generating() {
+    if (mode() == Mode::off) return false;
+    std::lock_guard hold(g.lock);
+    return g.enabled;
+}
 // once a frame: is "60 FPS" on
 bool sixty_fps() {
     static Sixty sixty;
     static const bool found = find(sixty, "60 FPS");
+    double shortest, step;
+    w3win_screen(&shortest, &step);
     bool changed;
-    const bool on = found && sixty.frame(changed);
+    const bool on = found && sixty.frame(changed, Sixty::aim(generating(), shortest, step));
     if (found && changed) fprintf(stderr, "w3dx: 60 FPS: %s\n", on ? "on" : "off");
     return on;
 }
@@ -352,8 +359,7 @@ void hud_choice(bool added) {
     static Hud hud;
     static const bool found = find(hud, "FPS HUD");
     const uint64_t size = found ? upscaled_from.exchange(0, std::memory_order_relaxed) : 0;
-    const bool generation = mode() != Mode::off && [] { std::lock_guard hold(g.lock); return g.enabled; }();
-    w3win_hud(hud.on(), seconds(), (int)(size >> 32), (int)(uint32_t)size, added ? 2 : generation);
+    w3win_hud(hud.on(), seconds(), (int)(size >> 32), (int)(uint32_t)size, added ? 2 : generating());
 }
 
 // the pictures on their way to the screen
