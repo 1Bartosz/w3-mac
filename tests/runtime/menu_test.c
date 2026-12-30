@@ -43,8 +43,8 @@ static const char wanted[] =
 
 // Polish, four texts; bytes counted in two digits
 static size_t strings(u8 *b, u32 second) {
-    const u32 magic = 0x73946816, ids[4] = {7, 1227599, second, 1110909};
-    const char *t[4] = {"Baba wodna, i to niejedna, tylko od razu trzy", "stara jakość", "stare klatki", "60"};
+    const u32 magic = 0x73946816, ids[4] = {7, 1227599, second, 1223528};
+    const char *t[4] = {"Baba wodna, i to niejedna, tylko od razu trzy", "stara jakość", "stare klatki", "Wydajność"};
     size_t p = 0, at = 0;
 #define PUT(x) do { __typeof__(x) v_ = (x); memcpy(b + p, &v_, sizeof v_); p += sizeof v_; } while (0)
     memcpy(b, "RTSW\xa4\0\0", 8); p = 8;
@@ -71,6 +71,8 @@ static int holds(const u8 *b, size_t n, int i, const char *text) {  // as the ga
     return 1;
 }
 
+static u32 hash(const char *s) { u32 h = 0; while (*s) h = h * 31 + (u8)*s++; return h; }  // the game's, of a text's name
+
 int main(int argc, char **argv) {
     size_t n, size = 0;
     if (argc == 4) {
@@ -83,7 +85,7 @@ int main(int argc, char **argv) {
     snprintf(want, sizeof want, wanted, options[2].with, options[3].with);
     char *s = w3win_menu_options(xml, sizeof xml - 1, &size);
     EXPECT(s && size == strlen(want) && !memcmp(s, want, size));
-    EXPECT(s && strstr(s, "displayName=\"framerate_limit_60\"") && strstr(s, "displayName=\"60 FPS\""));
+    EXPECT(s && strstr(s, "displayName=\"smooth_fmasalx\"") && strstr(s, "displayName=\"panel_video_performance_mode\"") && hash("preset_value_smooth_fmasalx") == hash("panel_video_performance_mode"));
     EXPECT(!w3win_menu_options(want, strlen(want), &size));  // changed already: not the game's
     char five[sizeof xml + 16];
     snprintf(five, sizeof five, "<Preset></Preset>%s", xml);
@@ -118,7 +120,7 @@ int main(int argc, char **argv) {
         EXPECT(holds(t, size, 0, "Baba wodna, i to niejedna, tylko od razu trzy"));
         EXPECT(holds(t, size, 1, "Jakość MetalFX"));
         EXPECT(holds(t, size, 2, "Generowanie klatek MetalFX"));
-        EXPECT(holds(t, size, 3, "60 FPS"));
+        EXPECT(holds(t, size, 3, "Płynność"));
     }
     EXPECT(!w3win_menu_texts((char *)b, n - 1, &size));
     n = strings(b, 8);  // one of the texts is missing

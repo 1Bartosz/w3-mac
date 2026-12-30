@@ -1,6 +1,6 @@
 // The game's graphics menu, made to say what works in the port: AMD's names stand for MetalFX, which is what runs
 // behind them here (host/w3dx/upscale.cpp, framegen.cpp), and what needs another maker's graphics card, or ray tracing,
-// is left out. HairWorks too: turned on, it hangs the port. One option and one preset are new, both "60 FPS"
+// is left out. HairWorks too: turned on, it hangs the port. One option and one preset are new, both "Smooth"
 // (host/w3dx/sixty.hpp), and the display menu has the switches "HDR" (host/w3dx/hdr.hpp) and "FPS HUD" (hud.m).
 // "Full screen" is the game's borderless window, one that fills the screen: in its own full screen it asks for a screen of its own, which macOS has
 // not, and goes back to a window with a title. The files on the disk stay as they are: the game, when it opens one of them to read, gets a
@@ -28,9 +28,11 @@ struct change { const char *from, *to, *with; int times; };
 static const struct change options[] = {
     {" displayName=\"btn_rt\"", "</PresetsArray>", "", 1},                          // RT, RT Ultra and Steam Deck
     {"</Preset>", 0, SET("Graphics", "Virtual_SixtyFPS", "0") "</Preset>", 4},        // the other presets turn it off
-    // Named by the text "60" of the frame limits, which every language has. High, but for the shadows, the grass, how
-    // far plants are seen, and what gives the frames their time
-    {"</PresetsArray>", 0, "<Preset id=\"4\" displayName=\"framerate_limit_60\">\n"
+    // Both have the text of the consoles' "Performance Mode", which every language has: as "Smooth" below, or as it is.
+    // The game finds a text by a hash of its name, and puts "preset_value_" before that of a preset: with it the last
+    // letters here give the hash of panel_video_performance_mode. High, but for the shadows, the grass, how far plants
+    // are seen, and what gives the frames their time
+    {"</PresetsArray>", 0, "<Preset id=\"4\" displayName=\"smooth_fmasalx\">\n"
         SET("Graphics", "Virtual_TexturesOptionVar", "2") SET("Graphics", "Virtual_LevelOfDetailOptionVar", "2")
         SET("Graphics", "Virtual_WaterOptionVar", "2") SET("Graphics", "Virtual_TerrainOptionVar", "2")
         SET("Graphics", "Virtual_ShadowsOptionVar", "1") SET("Graphics", "Virtual_HairWorksLevel", "0")
@@ -42,7 +44,7 @@ static const struct change options[] = {
         SET("PostProcess", "Virtual_DynamicResolutionScaling", "1") SET("Viewport", "VSync", "true")
         SET("Graphics", "Virtual_SixtyFPS", "1") "</Preset>\n</PresetsArray>", 1},
     {" id=\"EnableRT\"", " id=\"AAMode\"",                                         // ray tracing, and the line under it
-        "<Var id=\"Virtual_SixtyFPS\" displayName=\"60 FPS\" displayType=\"OPTIONS\" tags=\"customNames;nonLocalizedName\">\n<OptionsArray>\n"
+        "<Var id=\"Virtual_SixtyFPS\" displayName=\"panel_video_performance_mode\" displayType=\"OPTIONS\" tags=\"customNames;customDisplayName\">\n<OptionsArray>\n"
         "<Option id=\"0\" displayName=\"panel_mainmenu_option_value_off\">\n" SIXTY("1") "</Option>\n"
         "<Option id=\"1\" displayName=\"panel_mainmenu_option_value_on\">\n" SIXTY("2") "</Option>\n</OptionsArray>\n</Var>\n", 1},
     {"displayName=\"AMD FSR Upscaling\"", 0, "displayName=\"MetalFX\"", 1},
@@ -115,7 +117,7 @@ enum { PL, EN };
 static const struct { u32 id; const char *text[2]; } texts[] = {
     {1227599, {"Jakość MetalFX", "MetalFX Quality"}},                        // Jakość FSR
     {1482470, {"Generowanie klatek MetalFX", "MetalFX Frame Generation"}},   // Generowanie klatek AMD FSR
-    {1110909, {"60 FPS", "60 FPS"}},                                         // 60, of the frame limits and our preset
+    {1223528, {"Płynność", "Smooth"}},                                       // Wydajność: our option and preset
 };
 
 // 6 bits, then 7 at a time: bit 6 of the first byte and bit 7 of the others say that more follow

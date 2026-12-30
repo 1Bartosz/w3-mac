@@ -26,9 +26,9 @@ with D3DMetal 3.0. MacBook Pro M5, 1920×1080, preset High, no ray tracing, no H
 - For Novigrad the numbers are of passes that ended in like places: people in the streets change the route.
 - The port had no frame longer than 100 ms, CrossOver one. The first start is slower, as Metal compiles the shaders then.
 
-A setting "60 FPS" in the game's own menu does less work per frame. "MetalFX Frame Generation", a setting of its own, adds frames in between.
+A setting "Smooth" in the game's own menu does less work per frame, and changes the resolution to keep an even pace: 60 FPS, or 50 on a 100 Hz monitor. "MetalFX Frame Generation", a setting of its own, adds frames in between.
 Turn on both: on a 100 Hz monitor the game then makes about 50 frames of its own and 100 are shown.
-Without "60 FPS" the added frames may not fit, and the port pauses them while they would cost more than they give.
+Without "Smooth" the added frames may not fit, and the port pauses them while they would cost more than they give.
 
 "FPS HUD" in the display menu shows the frames a second, how many of them were generated, the load of the CPU and the GPU, memory and
 the temperature of the chip. Command is a second Alt, the key of the quick dodge; so Cmd-Q does not end the game.

@@ -29,7 +29,7 @@ The game's folder has to stay where it is; the downloaded files may go. Saves an
 
 ## Known limits
 
-- With empty settings the game takes the full resolution of the screen: choose a smaller one, or the "60 FPS" setting.
+- With empty settings the game takes the full resolution of the screen: choose a smaller one, or the "Smooth" setting.
 - No ray tracing.
 
 ## When something goes wrong

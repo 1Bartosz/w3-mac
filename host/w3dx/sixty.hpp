@@ -1,4 +1,4 @@
-// The option "60 FPS" of the graphics menu (host/w3win/menu.c). In the game's settings it is one that only DLSS reads,
+// The option "Smooth" of the graphics menu (host/w3win/menu.c). In the game's settings it is one that only DLSS reads,
 // DLSSGNumFramesToGenerate = 2, so the game keeps it with the others. While it is on
 // - four values that the game reads from rendering.ini alone, and looks at in every frame, are ours: the frame time
 //   its dynamic resolution aims at, the older and cheaper reflections, and two passes less of their denoiser;

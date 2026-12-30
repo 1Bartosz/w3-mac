@@ -16,7 +16,7 @@
 //   W3_FRAMEGEN=12.5  each picture for that many milliseconds, whatever the game and the screen do
 // With or without it, Present waits while too many pictures are on their way to the screen (backlog.hpp):
 //   W3_BACKLOG=3      that many may be; 0: no limit
-// And the option "60 FPS" of the menu is seen to there (sixty.hpp).
+// And the option "Smooth" of the menu is seen to there (sixty.hpp).
 #include "d3d.hpp"
 #include "d3d12_interfaces.hpp"
 #include "../dxgi/dxgi_interfaces.h"
@@ -337,15 +337,15 @@ bool generating() {
     std::lock_guard hold(g.lock);
     return g.enabled;
 }
-// once a frame: is "60 FPS" on
+// once a frame: is "Smooth" on
 bool sixty_fps() {
     static Sixty sixty;
-    static const bool found = find(sixty, "60 FPS");
+    static const bool found = find(sixty, "Smooth");
     double shortest, step;
     w3win_screen(&shortest, &step);
     bool changed;
     const bool on = found && sixty.frame(changed, Sixty::aim(generating(), shortest, step));
-    if (found && changed) fprintf(stderr, "w3dx: 60 FPS: %s\n", on ? "on" : "off");
+    if (found && changed) fprintf(stderr, "w3dx: Smooth: %s\n", on ? "on" : "off");
     return on;
 }
 // once a frame: "HDR"

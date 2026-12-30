@@ -17,7 +17,7 @@ int main() {
         r = {nullptr, nullptr, i % 2 ? text(s.group) : text("Other"), text(s.name), 0x201, &r.value, s.value, s.value};
     }
     int bad = 0;
-    auto check = [&](const char *what, bool ok) { printf("%s 60 FPS: %s\n", ok ? "PASS" : "FAIL", what); bad += !ok; };
+    auto check = [&](const char *what, bool ok) { printf("%s Smooth: %s\n", ok ? "PASS" : "FAIL", what); bad += !ok; };
     auto values = [&](uint64_t a, uint64_t b, uint64_t c, uint64_t d) {
         const uint64_t want[] = {a, b, c, d};
         bool ok = true;

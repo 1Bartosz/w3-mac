@@ -64,7 +64,7 @@ $PORT/w3run-proto "$GAME/bin/x64_dx12/witcher3.exe"
 Saves and settings live in `~/Library/Application Support/w3`; `--data-dir` picks another folder. A line that starts
 with `[RED] ` says that something is missing or wrong.
 
-With empty settings the game takes the full resolution of the screen, which is a lot: pick a smaller one, or "60 FPS".
+With empty settings the game takes the full resolution of the screen, which is a lot: pick a smaller one, or "Smooth".
 
 ## As an application
 

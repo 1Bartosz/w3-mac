@@ -7,7 +7,7 @@
 // time would do: that is tried now and then, more seldom while it fails.
 //
 // Once there are pictures between, a frame that comes too late stays for one step of the screen more, and that is all: a
-// few of them are no reason to go back to half as many pictures. On a 100 Hz monitor "60 FPS" with one between makes 48
+// few of them are no reason to go back to half as many pictures. On a 100 Hz monitor "Smooth" with one between makes 48
 // to 50 real frames and 96 to 100 pictures, and one frame in 15 is late. LATE is how much longer than the pictures the
 // frames may be on average.
 //
