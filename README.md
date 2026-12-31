@@ -35,7 +35,8 @@ the temperature of the chip. Command is a second Alt, the key of the quick dodge
 
 ## What you need
 
-- a Mac with Apple silicon. The code asks for macOS 15 and has no instruction that an M1 lacks, but only an M5 with macOS 27.3 was tried
+- a Mac with Apple silicon and macOS 26.4 or newer: Direct3D 12 as the game wants it needs a function of Metal that came with it.
+  The code has no instruction that an M1 lacks, but only an M5 with macOS 27.3 was tried
 - the game from GOG in **exactly version 5.02**. Its files are checked by SHA-256, as all addresses belong to one build:
 
 | File in `bin/x64_dx12` | SHA-256 |
@@ -71,8 +72,6 @@ What comes out holds code made from the game. **Keep it to yourself: do not publ
 - No ray tracing and no HairWorks; the menu does not offer them.
 - No online services: no GOG Galaxy, no telemetry.
 - Only version 5.02 from GOG. Mods that change the exe or load DLLs cannot work.
-- The list of graphics pipelines prepared at the start still comes from 5.01 and fits a part of 5.02 (96 of 337), so new
-  places can stutter once.
 - Not tried: other Macs, macOS older than 27.3, vibrations of a real controller, a playthrough from start to end.
 
 ## What is where

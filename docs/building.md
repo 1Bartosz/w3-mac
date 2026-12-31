@@ -41,7 +41,8 @@ MACOSX_DEPLOYMENT_TARGET=15.0 meson setup ../build --buildtype release -Dnative_
 ninja -C ../build
 ```
 
-`MACOSX_DEPLOYMENT_TARGET` matters only for an application meant for an older macOS.
+`MACOSX_DEPLOYMENT_TARGET` matters only for an application meant for an older macOS than yours. The game itself needs macOS 26.4
+(`NEEDS` in `recomp/build.py`): without Metal's placement sparse resources Mullion has no feature level 12_0.
 
 ## 4. The port
 
@@ -97,7 +98,8 @@ uv run tools/installer.py $PORT --mullion ~/w3-work/mullion-next --llvm <that fo
   --survey survey --dll 89b0067b6e85fcf02c89cdeeb3de21a5fcbb8598e38e5b7e2655f316a6074091 --out "Witcher 3 Installer.app" --dmg
 ```
 
-It refuses to finish when a part asks for a newer macOS than 15 or has the path of your home folder in it.
+It refuses to finish when a part asks for a newer macOS than 15 or has the path of your home folder in it, and to begin when
+`installer/NOTICES.md` names another commit of Mullion.
 
 ## The survey of another build
 

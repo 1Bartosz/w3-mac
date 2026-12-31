@@ -9,6 +9,9 @@ RUNTIME = Path(__file__).resolve().parent.parent / "runtime"
 # The oldest macOS is the one of the native Mullion. apple-m4 is only for the order of instructions: tools/app.py checks
 # that nothing in them needs more than an M1.
 MACOS = "-mmacosx-version-min=15.0"
+# What the applications ask for. The game wants Direct3D 12 with feature level 12_0, and Mullion has that only with Metal's
+# placement sparse resources, which came with macOS 26.4: on an older one the code loads, and the game says that the GPU is too weak.
+NEEDS = "26.4"
 W3_CFLAGS = [MACOS, "-O2", "-mcpu=apple-m4", "-ffp-contract=off", "-fno-math-errno", "-fno-strict-aliasing", "-fwrapv", "-fno-stack-protector",
              "-flax-vector-conversions=all", "-w"]
 # The code we write by hand (runtime/, host/), with warnings; -w is for what is generated. tests/test_warnings.py lets none through.

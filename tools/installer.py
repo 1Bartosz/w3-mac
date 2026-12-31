@@ -33,7 +33,7 @@ sys.path[:0] = [str(ROOT / "recomp"), str(ROOT / "tools")]
 import app  # noqa: E402
 import generate  # noqa: E402
 import stubs  # noqa: E402
-from build import MACOS, ORDERS, OWN_CFLAGS, frameworks, language, order_flags  # noqa: E402
+from build import MACOS, NEEDS, ORDERS, OWN_CFLAGS, frameworks, language, order_flags  # noqa: E402
 
 NAMES = ("w3-pc-5.02", "w3-physx-5.02")  # surveys: the exe, PhysX3Common_x64.dll
 NOT_IN_PYTHON = ("test", "idlelib", "tkinter", "turtledemo", "ensurepip", "lib2to3", "config-*", "site-packages")
@@ -186,6 +186,9 @@ def main() -> int:
     if out.suffix != ".app" or out.exists() and not (old.exists() and "W3Installer" in plistlib.loads(old.read_bytes())):
         ap.error("--out must end in .app, and what is there must be an installer of this tool")
     macos = MACOS.split("=")[1]
+    commit = run("git", "-C", a.mullion.expanduser() / "src", "rev-parse", "HEAD").strip()
+    if commit not in (ROOT / "installer/NOTICES.md").read_text():
+        ap.error(f"installer/NOTICES.md names another source of Mullion than {commit}, the one of --mullion")
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent, prefix=".installer") as d:
         new = Path(d) / out.name
@@ -197,12 +200,12 @@ def main() -> int:
         python(a.python.expanduser().resolve(), res / "python")
         recompiler(res / "port", a.survey.expanduser(), [port.name, a.dll])
         run(sys.executable, ROOT / "tools/app.py", port, "--mullion", a.mullion, "--out", res / "Witcher 3.app", "--empty")
-        run("clang", MACOS, "-O2", "-fobjc-arc", ROOT / "installer/main.m", "-framework", "AppKit", "-o", c / "MacOS/installer")
+        run("clang", MACOS, "-O2", "-fobjc-arc", ROOT / "installer/main.m", "-framework", "AppKit", "-framework", "Metal", "-o", c / "MacOS/installer")
         icon(res / "icon.icns", Path(d))
         (c / "Info.plist").write_bytes(plistlib.dumps({
             "CFBundleName": out.stem, "CFBundleIdentifier": "local.w3.installer", "CFBundleExecutable": "installer", "CFBundleIconFile": "icon", "CFBundlePackageType": "APPL",
             "CFBundleInfoDictionaryVersion": "6.0", "CFBundleShortVersionString": "5.02", "CFBundleVersion": "1", "CFBundleDevelopmentRegion": "en",
-            "CFBundleLocalizations": ["en", "pl"], "LSMinimumSystemVersion": macos, "NSHighResolutionCapable": True, "W3Installer": True,
+            "CFBundleLocalizations": ["en", "pl"], "LSMinimumSystemVersion": NEEDS, "NSHighResolutionCapable": True, "W3Installer": True,
             "W3ExeSHA256": port.name, "W3DllSHA256": a.dll}))
         shutil.copy2(ROOT / "installer/NOTICES.md", res / "NOTICES.md")
         found = binaries(new)

@@ -28,7 +28,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "recomp"))
-from build import MACOS  # noqa: E402
+from build import MACOS, NEEDS  # noqa: E402
 
 SYSTEM = ("/usr/lib/", "/System/Library/")
 GAME = "libw3game-proto.dylib"
@@ -156,7 +156,7 @@ def main() -> int:
             "CFBundleName": out.stem, "CFBundleDisplayName": out.stem, "CFBundleIdentifier": a.id, "CFBundleExecutable": program.name,
             "CFBundlePackageType": "APPL", "CFBundleInfoDictionaryVersion": "6.0", "CFBundleShortVersionString": "5.02",
             "CFBundleVersion": f"{today.year}.{today.month}.{today.day}", "CFBundleDevelopmentRegion": "en",
-            "CFBundleLocalizations": ["en", "pl"], "LSMinimumSystemVersion": macos, "NSHighResolutionCapable": True,
+            "CFBundleLocalizations": ["en", "pl"], "LSMinimumSystemVersion": NEEDS, "NSHighResolutionCapable": True,
             "LSApplicationCategoryType": "public.app-category.role-playing-games", "LSSupportsGameMode": True, "GCSupportsGameMode": True,
             "GCSupportsControllerUserInteraction": True, "GCSupportedGameControllers": [{"ProfileName": "ExtendedGamepad"}],
             "W3ExeSHA256": port.name,
@@ -178,7 +178,7 @@ def main() -> int:
             shutil.rmtree(out)
         new.rename(out)
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
-    print(f"{out}: {size / 1e6:.0f} MB, macOS {macos} and newer, any Mac with Apple silicon by its instructions")
+    print(f"{out}: {size / 1e6:.0f} MB, macOS {NEEDS} and newer, any Mac with Apple silicon by its instructions")
     return 0
 
 

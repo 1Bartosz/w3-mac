@@ -5,14 +5,15 @@ included.** The installer makes the application on your Mac from your own copy. 
 
 ## You need
 
-- a Mac with Apple silicon and macOS 15 or newer (so far tried only on an M5 with macOS 27.3), with 4 GB free for the installation
+- a Mac with Apple silicon and macOS 26.4 or newer (so far tried only on an M5 with macOS 27.3), with 4 GB free for the installation
 - the game from GOG in **exactly version 5.02**, one of these:
   - the offline installer as GOG gives it to download: `setup_….exe` and all its `.bin` files (95 GB) in one folder, with their
     names unchanged. The installer unpacks them; the game then takes 65 GB in English, 69 GB with one language more, 100 GB with all
   - or the folder of the installed game, with `bin` and `content` in it, copied from Windows
 
 The installer checks the version, and refuses any other and Steam. Of the downloaded files it checks each part before it
-is used, and says which `.bin` is missing or damaged. It changes nothing in them.
+is used, and says which `.bin` is missing or damaged. It changes nothing in them. If the GPU of the Mac
+lacks what the game needs, the installer says so at the start.
 
 ## Installation
 

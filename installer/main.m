@@ -2,8 +2,19 @@
 //   installer --run <game> <application> [<folder to unpack to> <language>]   the same work without a window, for tests
 // The game is its folder, or the offline installer from GOG (setup_….exe with its .bin files), which is unpacked first.
 #import <AppKit/AppKit.h>
+#import <Metal/Metal.h>
 
 static NSString *say(NSString *en, NSString *pl) { return [NSLocale.preferredLanguages.firstObject hasPrefix:@"pl"] ? pl : en; }
+
+// Why the game would not start on this Mac, or nil: Direct3D 12 as the game wants it needs Metal's placement sparse
+// resources (NEEDS in recomp/build.py). Said here, before the long unpacking and building.
+static NSString *unfit(void) {
+    if (@available(macOS 26.4, *))
+        return [MTLCreateSystemDefaultDevice() supportsPlacementSparse] ? nil :
+            say(@"The game cannot run on this Mac: its GPU has no placement sparse resources, which Direct3D 12 needs.",
+                @"Gra nie ruszy na tym Macu: jego układ graficzny nie ma funkcji Metala „placement sparse”, której wymaga Direct3D 12.");
+    return say(@"The game needs macOS 26.4 or newer.", @"Gra wymaga macOS 26.4 lub nowszego.");
+}
 
 static NSTask *work(NSString *game, NSString *out, NSString *to, NSString *language) {
     NSString *r = NSBundle.mainBundle.resourcePath;
@@ -101,6 +112,11 @@ static NSString *setup(NSString *path) {
     window.contentView = v;
     window.delegate = self;
     window.releasedWhenClosed = NO;
+    NSString *no = unfit();
+    if (no) {
+        choose.enabled = NO;
+        folder.stringValue = no;
+    }
     [window center];
     [window makeKeyAndOrderFront:nil];
     [NSApp activateIgnoringOtherApps:YES];
@@ -239,6 +255,8 @@ int main(int argc, char **argv) {
     @autoreleasepool {
         if ((argc == 4 || argc == 6) && !strcmp(argv[1], "--run")) {
             NSString *game = [NSURL fileURLWithPath:@(argv[2])].path, *out = [NSURL fileURLWithPath:@(argv[3])].path;
+            NSString *no = unfit();
+            if (no) { fprintf(stderr, "!%s\n", no.UTF8String); return 1; }
             chdir("/");
             NSTask *t = work(game, out, argc == 6 ? [NSURL fileURLWithPath:@(argv[4])].path : nil, argc == 6 ? @(argv[5]) : nil);
             NSError *e = nil;
