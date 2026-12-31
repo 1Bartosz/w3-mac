@@ -29,9 +29,12 @@ from __future__ import annotations
 
 import bisect
 import collections
+import concurrent.futures as cf
 import hashlib
+import os
 import re
 import struct
+import sys
 from pathlib import Path
 
 from eh import stub_target
@@ -376,15 +379,13 @@ _P = None
 _G: dict = {}   # function -> its try ranges as (start, end, continuations)
 
 
-def _load(*args) -> None:
+def _load(*args) -> list[str]:
+    """The image for _graphs, in this process; gives the notes about its try ranges."""
     global _P
-    import sys
     import eh
     from image import Program
     _P = Program(*args)
     ts, notes = eh.tries(_P.img, _P.overrides)
-    for x in notes:
-        print(x, file=sys.stderr)
     rs = sorted((a, z, f) for f, rr in _P.bodies.items() for a, z in rr)
     at = [r[0] for r in rs]
     _G.clear()
@@ -396,6 +397,7 @@ def _load(*args) -> None:
                     break
                 if e > a:
                     _G.setdefault(f, []).append((max(a, b), min(z, e), t.targets))
+    return notes
 
 
 def _graphs(fs) -> dict:
@@ -403,10 +405,13 @@ def _graphs(fs) -> dict:
     return {f: nodes_of(lifter, f, _P.bodies[f], set(_P.host), _G.get(f, ())) for f in fs if f not in _P.host}
 
 
-def protocol(exe: Path, survey: Path, name: str, work: Path) -> Protocol:
+PART = 500  # functions that a process of protocol() takes at a time
+
+
+def protocol(exe: Path, survey: Path, name: str, work: Path, jobs: int | None = None) -> Protocol:
     """R, W, A and D for the whole program; kept in work/regs-<key>.tsv, which Protocol.path names.
     The key covers everything they come from: the exe, the survey's bodies, entries and jump tables,
-    the overrides and the code of the lifter."""
+    the overrides and the code of the lifter. jobs: processes at most, by default one for each processor."""
     here = Path(__file__).parent
     inputs = [exe, *(survey / f"{name}.{k}.tsv" for k in ("bodies", "entries", "jump-tables")),
               *(here / x for x in ("lifter.py", "semantics.py", "regs.py", "image.py", "eh.py")), *sorted((here / "overrides").glob("*.toml"))]
@@ -419,9 +424,18 @@ def protocol(exe: Path, survey: Path, name: str, work: Path) -> Protocol:
         p.path = path
         return p
     work.mkdir(parents=True, exist_ok=True)
-    _load(exe, survey, name)
+    for x in _load(exe, survey, name):
+        print(x, file=sys.stderr)
     fs = sorted(_P.bodies)
-    graphs = _graphs(fs)  # one process is enough: about 20 s
+    parts = [fs[i:i + PART] for i in range(0, len(fs), PART)]
+    jobs = min(jobs or os.cpu_count() or 1, len(parts))
+    if jobs > 1:  # each function on its own; only solve() needs all of them
+        graphs = {}
+        with cf.ProcessPoolExecutor(jobs, initializer=_load, initargs=(exe, survey, name)) as pool:
+            for part in pool.map(_graphs, parts):
+                graphs.update(part)
+    else:
+        graphs = _graphs(fs)
     p = solve(graphs, restored(_P.img, {f: _P.bodies[f] for f in graphs}))
     for old in work.glob("regs-*.tsv"):
         old.unlink()
