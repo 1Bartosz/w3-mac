@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -4 760 290" width="760" height="290" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" role="img"><title>Average FPS, this port against CrossOver 26.3: Village (Yantra) 46.9 against 40.0; Novigrad 53.7 against 42.8; Toussaint 41.9 against 31.8</title>
+<text x="0" y="20" fill="#191919" font-size="17" font-weight="600">Average FPS, higher is better</text><text x="0" y="42" fill="#666666" font-size="13">MacBook Pro M5, 1920×1080, High, upscaling “Auto”, no frame generation</text><rect x="170" y="56" width="12" height="12" rx="3" fill="#257de0"/><text x="188" y="67" fill="#666666" font-size="13">This port</text><rect x="270" y="56" width="12" height="12" rx="3" fill="#b9bdc4"/><text x="288" y="67" fill="#666666" font-size="13">CrossOver 26.3</text>
+<text x="154" y="101" text-anchor="end" fill="#191919" font-size="15" font-weight="600">Village (Yantra)</text>
+<text x="154" y="120" text-anchor="end" fill="#666666" font-size="13">+17%</text>
+<path d="M170 84h399.3a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-399.3z" fill="#257de0"/>
+<text x="581.3" y="100" fill="#191919" font-size="14" font-weight="600">46.9</text>
+<path d="M170 108h340.0a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-340.0z" fill="#b9bdc4"/>
+<text x="522.0" y="124" fill="#666666" font-size="14" font-weight="400">40.0</text>
+<text x="154" y="169" text-anchor="end" fill="#191919" font-size="15" font-weight="600">Novigrad</text>
+<text x="154" y="188" text-anchor="end" fill="#666666" font-size="13">+25%</text>
+<path d="M170 152h457.8a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-457.8z" fill="#257de0"/>
+<text x="639.8" y="168" fill="#191919" font-size="14" font-weight="600">53.7</text>
+<path d="M170 176h364.1a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-364.1z" fill="#b9bdc4"/>
+<text x="546.1" y="192" fill="#666666" font-size="14" font-weight="400">42.8</text>
+<text x="154" y="237" text-anchor="end" fill="#191919" font-size="15" font-weight="600">Toussaint</text>
+<text x="154" y="256" text-anchor="end" fill="#666666" font-size="13">+32%</text>
+<path d="M170 220h356.3a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-356.3z" fill="#257de0"/>
+<text x="538.3" y="236" fill="#191919" font-size="14" font-weight="600">41.9</text>
+<path d="M170 244h269.5a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-269.5z" fill="#b9bdc4"/>
+<text x="451.5" y="260" fill="#666666" font-size="14" font-weight="400">31.8</text>
+</svg>
