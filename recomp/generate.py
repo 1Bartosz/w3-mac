@@ -291,7 +291,7 @@ def lift_image(s: Settings, prefix: str, image: Path, name: str, at: int) -> Par
     t = time.time()
     if s.proto:
         own = s.root / hashlib.sha256(image.read_bytes()).hexdigest()  # the registers in the image's own addresses
-        s = dataclasses.replace(s, regs=protocol(image, s.survey, name, own).path)
+        s = dataclasses.replace(s, regs=protocol(image, s.survey, name, own, s.jobs).path)
     p = load(image, s.survey, name, at)
     fs = sorted(p.bodies)
     jobs = [(s.c / f"{prefix}{i // PER_FILE:04}.c", fs[i:i + PER_FILE]) for i in range(0, len(fs), PER_FILE)]

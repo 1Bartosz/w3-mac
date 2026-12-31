@@ -360,7 +360,7 @@ def main() -> int:
     os.environ["W3_ARGS"] = str(int(a.args))
     root = a.work.expanduser() / hashlib.sha256(a.exe.read_bytes()).hexdigest()
     if a.proto:  # the masks of every function and of every stub, for tests/code/common.h
-        pr = protocol(a.exe, a.survey.expanduser(), a.name, root)
+        pr = protocol(a.exe, a.survey.expanduser(), a.name, root, a.jobs)
         os.environ["W3_REGS"] = str(pr.path)
         os.environ["W3_MASKS"] = str(root / "test-proto" / "masks.bin")
         os.environ["W3_SITES"] = str(root / "test-proto" / "sites.bin")
