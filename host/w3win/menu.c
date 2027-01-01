@@ -44,9 +44,11 @@ static const struct change options[] = {
         SET("PostProcess", "Virtual_DynamicResolutionScaling", "1") SET("Viewport", "VSync", "true")
         SET("Graphics", "Virtual_SixtyFPS", "1") "</Preset>\n</PresetsArray>", 1},
     {" id=\"EnableRT\"", " id=\"AAMode\"",                                         // ray tracing, and the line under it
-        "<Var id=\"Virtual_SixtyFPS\" displayName=\"panel_video_performance_mode\" displayType=\"OPTIONS\" tags=\"customNames;customDisplayName\">\n<OptionsArray>\n"
+        "<Var id=\"Virtual_SixtyFPS\" displayName=\"panel_video_performance_mode\" displayType=\"OPTIONS\" tags=\"customNames;customDisplayName;nonLocalizedExceptFirst\">\n<OptionsArray>\n"
         "<Option id=\"0\" displayName=\"panel_mainmenu_option_value_off\">\n" SIXTY("1") "</Option>\n"
-        "<Option id=\"1\" displayName=\"panel_mainmenu_option_value_on\">\n" SIXTY("2") "</Option>\n</OptionsArray>\n</Var>\n", 1},
+        "<Option id=\"1\" displayName=\"60 FPS\">\n" SIXTY("2") "</Option>\n"
+        // both are needed for an even pace, and the presets other than "Smooth" leave them as they are
+        "<Option id=\"2\" displayName=\"40 FPS\">\n" SIXTY("3") SET("Rendering/DRS", "Enable", "true") SET("Viewport", "VSync", "true") "</Option>\n</OptionsArray>\n</Var>\n", 1},
     {"displayName=\"AMD FSR Upscaling\"", 0, "displayName=\"MetalFX\"", 1},
     {"displayName=\"XeSS\"", "</OptionsArray>", "", 1},                             // and DLSS, of the anti-aliasing
     {" id=\"DLSSQuality\"", " id=\"Virtual_DynamicResolutionScaling\"", "", 1},    // DLSS ray reconstruction, XeSS quality
