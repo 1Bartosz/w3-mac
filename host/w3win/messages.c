@@ -6,6 +6,7 @@
 // After CreateWindowExW a captioned window has WM_DWMNCRENDERINGCHANGED waiting, as on Windows 11.
 // GetMessageW sleeps on the queue's condition.
 #include "window.h"
+#include <stdatomic.h>
 #include <time.h>
 
 #define PM_REMOVE 1
@@ -196,9 +197,20 @@ LRESULT w3_DefWindowProcW(void *hwnd, u32 msg, u64 wp, u64 lp) {
     }
 }
 
+// The events of macOS become messages of these queues. That is a trip to the main thread, 0.3 ms with the game at work,
+// so at most one in a millisecond. The game reads messages until there are none, before each frame: with a trip for
+// every message a mouse that reports 1000 times a second had the next event there each time, and over a quarter of the
+// game's thread went on it.
+static void pump(void) {
+    static _Atomic u64 last;
+    if (clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - atomic_load(&last) < 1000000) return;
+    w3_appkit_pump();
+    atomic_store(&last, clock_gettime_nsec_np(CLOCK_UPTIME_RAW));  // its end: a long one is not at once due again
+}
+
 s32 w3_PeekMessageW(MSG *msg, void *hwnd, u32 min, u32 max, u32 remove) {
     if (!msg) return FALSE;
-    w3_appkit_pump();
+    pump();
     Queue *q = queue_mine();
     run_sent(q);
     pthread_mutex_lock(&q->m);
@@ -211,7 +223,7 @@ s32 w3_GetMessageW(MSG *msg, void *hwnd, u32 min, u32 max) {
     if (!msg) return -1;
     Queue *q = queue_mine();
     for (;;) {
-        w3_appkit_pump();
+        pump();
         run_sent(q);
         pthread_mutex_lock(&q->m);
         if (q->sent) { pthread_mutex_unlock(&q->m); continue; }

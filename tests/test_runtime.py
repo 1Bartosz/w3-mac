@@ -17,7 +17,7 @@ line before "rt: end". two.exe and its guest.dll (tests/fixtures/dll) are recomp
 must print their expected.txt; with a DLL of another build w3run must refuse to start. "win.exe --check" (the w3win functions), with stdout a file and
 stdin /dev/null as on Windows, must print expected-win.txt byte for byte and nothing on stderr.
 
-Host functions (host/w3win): tests/runtime/host_unit.c, waits.c (limits of time) and wakes.c (many threads on the kernel objects) without an image, and a check
+Host functions (host/w3win): tests/runtime/host_unit.c, waits.c (limits of time), peeks.c (reading messages with a busy mouse) and wakes.c (many threads on the kernel objects) without an image, and a check
 that every w3_<name> defined there has a signature in host/win32.sigs with as many arguments, each of
 a C type of its class (an integer of the same width, a pointer for ptr).
 
@@ -107,6 +107,28 @@ def host_unit(work: Path) -> subprocess.CompletedProcess:
     subprocess.run(["clang", *OWN_CFLAGS, f"-I{RUNTIME}", str(ROOT / "tests/runtime/host_unit.c"), *map(str, rt), *map(str, objs),
                     *frameworks(), "-o", str(exe)], check=True)
     return subprocess.run([str(exe)], capture_output=True, text=True, timeout=60)
+
+
+def peeks(work: Path) -> bool:
+    """The messages with a mouse that never stops (tests/runtime/peeks.c), on the other objects that host_unit made. The negative control
+    goes to the main thread for every message: reading them must have no end."""
+    source, faulty = ROOT / "host/w3win/messages.c", work / "messages-every.c"
+    text, limit = source.read_text(), "if (clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - atomic_load(&last) < 1000000) return;"
+    assert text.count(limit) == 1, "the negative control no longer matches host/w3win/messages.c"
+    faulty.write_text(text.replace(limit, ""))
+    rt = [RUNTIME / s for s in ("dispatch.c", "teb.c", "enter.c", "modules.c", "except.c", "unwind.c", "fault.c", "float.c", "image.c")]
+    objs = [o for o in sorted(work.glob("w3win_*.o")) if o.name != "w3win_messages_c.o"]
+    results = []
+    for src in (source, faulty):
+        exe = work / f"peeks-{src.stem}"
+        subprocess.run(["clang", *OWN_CFLAGS, f"-I{RUNTIME}", f"-I{source.parent}", f'-DMESSAGES="{src}"', str(ROOT / "tests/runtime/peeks.c"),
+                        *map(str, rt), *map(str, objs), *frameworks(), "-o", str(exe)], check=True)
+        results.append(subprocess.run([str(exe)], capture_output=True, text=True, timeout=30))
+    good, bad = results
+    ok, caught = good.returncode == 0 and good.stdout.strip() == "ok", bad.stdout.strip() == "the messages have no end"
+    print(f"{'PASS' if ok else 'FAIL'} messages with a mouse that never stops" + ("" if ok else f": {good.stdout.strip()} {good.stderr.strip()}"))
+    print(f"{'PASS' if caught else 'FAIL'} negative control: a trip to the main thread for every message {'caught' if caught else 'NOT CAUGHT'}")
+    return ok and caught
 
 
 def waits(work: Path) -> bool:
@@ -518,6 +540,7 @@ def main() -> int:
         bad = run(work, bad_src)
         hu = host_unit(work)
         waits_ok = waits(work)
+        peeks_ok = peeks(work)
         wakes_ok = wakes(work)
         ordered = orders(work)
         try_ok = try_fault(work)
@@ -533,7 +556,7 @@ def main() -> int:
     problems = host_signatures()
     print(f"{'PASS' if not problems else 'FAIL'} host functions against host/win32.sigs and host/sigs" + "".join("\n  " + p for p in problems))
     fx = a.no_fixture or all([two_images(a.work.expanduser()), fixture(a.work.expanduser())])
-    return 0 if ok and caught and ordered and hu_ok and not problems and fx and try_ok and pads_ok and menu_ok and waits_ok and wakes_ok else 1
+    return 0 if ok and caught and ordered and hu_ok and not problems and fx and try_ok and pads_ok and menu_ok and waits_ok and peeks_ok and wakes_ok else 1
 
 
 if __name__ == "__main__":
