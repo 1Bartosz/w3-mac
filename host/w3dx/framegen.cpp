@@ -337,16 +337,16 @@ bool generating() {
     std::lock_guard hold(g.lock);
     return g.enabled;
 }
-// once a frame: is "Smooth" on
-bool sixty_fps() {
+// once a frame: "Smooth". For how long this one is to be shown, 0: no matter
+double smooth() {
     static Sixty sixty;
-    static const bool found = find(sixty, "Smooth");
+    [[maybe_unused]] static const bool found = find(sixty, "Smooth");
     double shortest, step;
     w3win_screen(&shortest, &step);
     bool changed;
-    const bool on = found && sixty.frame(changed, Sixty::aim(generating(), shortest, step));
-    if (found && changed) fprintf(stderr, "w3dx: Smooth: %s\n", on ? "on" : "off");
-    return on;
+    const double shown = sixty.frame(changed, generating(), shortest, step);
+    if (changed) fprintf(stderr, shown ? "w3dx: Smooth: %d FPS\n" : "w3dx: Smooth: off\n", sixty.on);
+    return shown;
 }
 // once a frame: "HDR"
 void hdr_choice() {
@@ -375,9 +375,9 @@ void framegen_present(IDXGISwapChain *s, UINT flags) {
     static std::mutex one;  // not g.lock: the next frame is being recorded while this one waits
     std::lock_guard alone(one);
     backlog().wait(w3win_pictures, seconds, [] { usleep(300); });
-    const bool sixty = sixty_fps();
+    const double shown = smooth();
     hdr_choice();
-    if (sixty) stay(s, Sixty::FRAME);
+    if (shown) stay(s, shown);
     const bool added = between(s);  // a time of its own for the picture between goes before that one
     backlog().add(1 + added);
     hud_choice(added);

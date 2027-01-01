@@ -24,7 +24,8 @@ No Wine. No Rosetta. No emulator. Just your own copy of the game and a few minut
 
 - ⚡ **Faster than CrossOver** on the same Mac and settings: by 17 to 33% on our three test routes.
 - 🖥️ **MetalFX built in**: upscaling, and on macOS 27 also Frame Generation, both in the game's own menu.
-- 🎯 **"Smooth" mode** changes the resolution as you play, to keep an even pace of 60 FPS, or 50 on a 100 Hz monitor.
+- 🎯 **"Smooth" mode** changes the resolution as you play, to keep an even pace: **60 FPS** with a lighter picture (50 on a 100 Hz monitor),
+  or **40 FPS** with that of the preset you chose, High for example (33 on a 100 Hz monitor).
 - 📊 **FPS HUD** with real and generated frames, the load of the CPU and the GPU, memory and temperature.
 - 🎮 **A real Mac application**: full screen, controllers, and Command as a second Alt for the quick dodge.
 - 📦 **A simple installer** that takes the files as you downloaded them from GOG. No Xcode, no Homebrew, no Terminal.
@@ -56,7 +57,7 @@ No Wine. No Rosetta. No emulator. Just your own copy of the game and a few minut
 </details>
 
 > [!TIP]
-> For the smoothest picture turn on both **"Smooth"** and **"MetalFX Frame Generation"**. On a 100 Hz monitor the game then makes
+> For the smoothest picture turn on both **"Smooth: 60 FPS"** and **"MetalFX Frame Generation"**. On a 100 Hz monitor the game then makes
 > about 50 frames a second of its own and shows 100. Without "Smooth" the added frames may not fit, and the port pauses
 > them while they would cost more than they give.
 
